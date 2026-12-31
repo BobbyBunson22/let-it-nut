@@ -69,7 +69,7 @@ button{cursor:pointer}
       <div><b id="recL">0</b><small>LOST</small></div>
     </div>
     <div class="formrow" id="formRow"></div>
-    <p class="savenote" id="saveNote">Saved on this device · version 7</p>
+    <p class="savenote" id="saveNote">Saved on this device · version 8</p>
   </div>
 </header>
 
@@ -341,6 +341,7 @@ summary small{color:var(--dim);flex:none}
     <div class="lu" id="luBody"></div>
     <button class="btn go" id="luGo" style="margin-top:12px">Kick off</button>
   </div>
+  <canvas class="pitch2d" id="pitch2d" role="img" aria-label="Top-down view of the pitch showing the move being described"></canvas>
   <div class="commbar" id="commBar" aria-live="polite"></div>
   <div class="timeline" id="timeline"></div>
   <div class="stats" id="stats"></div>
@@ -371,6 +372,7 @@ summary small{color:var(--dim);flex:none}
     <button class="btn" id="speedBtn">Speed 1x</button>
     <button class="btn" id="subsBtn">Subs</button>
     <button class="btn" id="skipBtn">Skip to end</button>
+    <button class="btn" id="clipBtn">Highlights on</button>
   </div>
   <div class="ment" id="ment" role="group" aria-label="Your team's approach">
     <button data-m="-1">Defend</button><button data-m="0">Balanced</button><button data-m="1">Attack</button>
@@ -587,6 +589,7 @@ html,body{font-size:14px;line-height:1.35;background:#04102e linear-gradient(165
 .scorers{font-size:11px}
 .goalflash{display:none!important}
 .board.hit{animation:none}
+.pitch2d{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:#195e28}
 .commbar{min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14.5px;line-height:1.25;padding:8px 10px;margin-top:6px;border:1px solid var(--line);background:#0c2466;color:#fff;text-wrap:balance}
 .commbar.s0{background:var(--home)}
 .commbar.s1{background:var(--away)}
@@ -1096,6 +1099,7 @@ function cleanStore(s) {
   if (typeof s.my === 'string' && decode(s.my)) o.my = s.my;
   if (typeof s.name === 'string') o.name = s.name.trim().slice(0, 24);
   o.view = s.view === 'pitch' || s.view === 'attr' ? s.view : 'list';
+  o.clips = s.clips !== false;
   if (typeof s.lgCode === 'string' && /^[A-Z0-9]{6}$/.test(s.lgCode)) o.lgCode = s.lgCode;
   if (Array.isArray(s.reports)) o.reports = s.reports.filter(okReport).slice(0, 8);
   if (Array.isArray(s.form)) o.form = s.form.filter(x => x === 'W' || x === 'D' || x === 'L').slice(-10);
@@ -1133,7 +1137,14 @@ function strengths(S, min) {
   };
   return { def: line(DEFW, 5), mid: line(MIDW, 4.5), att: line(ATTW, 4), gk: eff(S.slots[0], min) };
 }
-function say(M, kind, s, clock, text) { M.feed.unshift({ kind, s, clock, text }); }
+function say(M, kind, s, clock, text) { const e = { kind, s, clock, text }; M.feed.unshift(e); return e; }
+/* pick with its position, using exactly one roll like pick() */
+let pickM = null;
+const pickAt = a => {
+  rnd(); /* keeps the dice in step with earlier versions; the wording itself comes from a separate, well-mixed roll */
+  const r = mulberry((pickM.seed ^ Math.imul(pickM.tl.length + 1, 0x9E3779B1)) | 0); r(); r();
+  const i = Math.floor(r() * a.length); return [a[i], i];
+};
 function credit(M, p, k) { const o = M.stat[p.id] || (M.stat[p.id] = {}); o[k] = (o[k] || 0) + 1; }
 function setMent(M, s, m) {
   if (M.ment[s] === m) return;
@@ -1141,22 +1152,23 @@ function setMent(M, s, m) {
   say(M, 'info', s, M.clock, `${M.sides[s].name} ${m > 0 ? 'throw men forward. All-out attack' : m < 0 ? 'drop deep to protect what they have' : 'go back to a balanced shape'}.`);
 }
 function chance(M, a, S, tk) {
+  pickM = M;
   const d = 1 - a, A = M.sides[a], D = M.sides[d];
   if (rnd() < .035) {
     const tkr = A.slots.reduce((b, sl) => SHOOTW[sl.role] * eff(sl, tk.min) > SHOOTW[b.role] * eff(b, tk.min) ? sl : b).p, k = D.slots[0].p;
     M.shots[a]++; M.onT[a]++; credit(M, tkr, 'sot');
     if (rnd() < .78) {
       M.score[a]++; M.ev = a ? -2 : 2; M.goals[a].push(tkr.short + ' ' + tk.label + ' pen'); M.gid[a].push(tkr.id); credit(M, tkr, 'g');
-      say(M, 'goal', a, tk.label, `PENALTY to ${A.name}. ${tkr.short} sends ${k.short} the wrong way. ${M.score[0]}-${M.score[1]}.`);
+      say(M, 'goal', a, tk.label, `PENALTY to ${A.name}. ${tkr.short} sends ${k.short} the wrong way. ${M.score[0]}-${M.score[1]}.`).clip = { a, mv: 'pen', end: 'goal', sh: A.slots.findIndex(x => x.p === tkr) };
     } else {
       M.ev = a ? -1 : 1; credit(M, k, 'sv'); credit(M, k, 'sv');
-      say(M, 'chance', a, tk.label, `PENALTY to ${A.name}. ${k.short} guesses right and saves from ${tkr.short}.`);
+      say(M, 'chance', a, tk.label, `PENALTY to ${A.name}. ${k.short} guesses right and saves from ${tkr.short}.`).clip = { a, mv: 'pen', end: 'save', sh: A.slots.findIndex(x => x.p === tkr) };
     }
     return;
   }
   M.ev = a ? -1 : 1;
   const sh = wpick(A.slots, sl => SHOOTW[sl.role] * Math.pow(eff(sl, tk.min) / 85, 3));
-  const keeper = D.slots[0].p.short, n = sh.p.short;
+  const keeper = D.slots[0].p.short, n = sh.p.short, shI = A.slots.indexOf(sh);
   M.shots[a]++;
   const ka = attrs(D.slots[0].p), kq = D.slots[0].p.pos[0] === 'GK' ? (ka[0] + ka[1]) / 2 : 8;
   const pG = Math.min(.4, Math.max(.03, 0.108 * Math.pow(eff(sh, tk.min) / S[d].def, 2) * Math.pow(S[a].att / S[d].gk, 1.5) * (1 + (attrs(sh.p)[1] - 13) * .015) * (1 - (kq - 16) * .02)));
@@ -1165,21 +1177,23 @@ function chance(M, a, S, tk) {
     M.score[a]++; M.ev = a ? -2 : 2; M.onT[a]++; M.goals[a].push(n + ' ' + tk.label); M.gid[a].push(sh.p.id); credit(M, sh.p, 'g'); credit(M, sh.p, 'sot');
     let as = null;
     if (rnd() < .72) { as = wpick(A.slots.filter(x => x !== sh), sl => ASSISTW[sl.role] * Math.pow(eff(sl, tk.min) / 85, 3)); credit(M, as.p, 'a'); }
-    const how = as ? pick([`${as.p.short} slides it through and ${n} finishes low into the corner.`, `${n} heads in from a ${as.p.short} cross.`,
+    const [how, hi] = as ? pickAt([`${as.p.short} slides it through and ${n} finishes low into the corner.`, `${n} heads in from a ${as.p.short} cross.`,
       `${as.p.short} cuts it back and ${n} sweeps it home.`, `Lovely ball from ${as.p.short}. ${n} takes a touch and buries it.`,
       `${n} lashes it in off the bar after good work from ${as.p.short}.`])
-      : pick([`${n} lets fly from 25 yards and it flies past ${keeper}.`, `${n} wins it high up the pitch and rolls it past ${keeper}.`,
+      : pickAt([`${n} lets fly from 25 yards and it flies past ${keeper}.`, `${n} wins it high up the pitch and rolls it past ${keeper}.`,
         `${n} curls a free kick over the wall and in.`, `${n} beats two men and slots it home.`]);
-    say(M, 'goal', a, tk.label, `GOAL for ${A.name}. ${how} ${M.score[0]}-${M.score[1]}.`);
+    say(M, 'goal', a, tk.label, `GOAL for ${A.name}. ${how} ${M.score[0]}-${M.score[1]}.`).clip =
+      { a, sh: shI, as: as ? A.slots.indexOf(as) : -1, mv: as ? ['through', 'cross', 'cutback', 'layoff', 'goodwork'][hi] : ['longshot', 'press', 'freekick', 'dribble'][hi], end: as && hi === 4 ? 'barin' : 'goal' };
     return;
   }
   const dfs = D.slots.filter(x => DEFW[x.role] >= .7 && !x.red), dfP = (dfs.length ? pick(dfs) : D.slots.find(x => !x.red && x.role !== 'GK') || D.slots[0]).p, df = dfP.short;
-  const q = (r - pG) / (1 - pG);
-  if (q < .36) { M.onT[a]++; credit(M, sh.p, 'sot'); credit(M, D.slots[0].p, 'sv'); say(M, 'chance', a, tk.label, pick([`${n} shoots and ${keeper} gets down well to save.`, `Big save. ${keeper} tips ${n}'s effort over the bar.`, `${n} goes for the near post but ${keeper} holds on.`])); }
-  else if (q < .66) credit(M, sh.p, 'miss'), say(M, 'chance', a, tk.label, pick([`${n} drags it wide of the post.`, `${n} blazes over from the edge of the box.`, `${n} gets his head to it but cannot keep it down.`]));
-  else if (q < .86) credit(M, dfP, 'blk'), say(M, 'chance', a, tk.label, pick([`${df} throws himself in front of ${n}'s shot.`, `${n} looks certain to score but ${df} gets a toe in.`, `${df} reads it and clears before ${n} can shoot.`]));
-  else if (q < .94) say(M, 'chance', a, tk.label, pick([`${n} hits the post. So close for ${A.name}.`, `Off the crossbar. ${n} cannot believe it.`]));
-  else say(M, 'chance', a, tk.label, `${n} has the ball in the net but the flag is up. Offside.`);
+  const q = (r - pG) / (1 - pG), dfI = D.slots.findIndex(x => x.p === dfP);
+  const ev = (kind, [text, i], moves) => { say(M, 'chance', a, tk.label, text).clip = { a, sh: shI, as: -1, df: dfI, mv: moves[i][0], end: moves[i][1] }; };
+  if (q < .36) { M.onT[a]++; credit(M, sh.p, 'sot'); credit(M, D.slots[0].p, 'sv'); ev('save', pickAt([`${n} shoots and ${keeper} gets down well to save.`, `Big save. ${keeper} tips ${n}'s effort over the bar.`, `${n} goes for the near post but ${keeper} holds on.`]), [['edge', 'save'], ['edge', 'tip'], ['nearpost', 'hold']]); }
+  else if (q < .66) { credit(M, sh.p, 'miss'); ev('wide', pickAt([`${n} drags it wide of the post.`, `${n} blazes over from the edge of the box.`, `${n} gets his head to it but cannot keep it down.`]), [['run', 'wide'], ['edge', 'over'], ['cross', 'over']]); }
+  else if (q < .86) { credit(M, dfP, 'blk'); ev('block', pickAt([`${df} throws himself in front of ${n}'s shot.`, `${n} looks certain to score but ${df} gets a toe in.`, `${df} reads it and clears before ${n} can shoot.`]), [['edge', 'block'], ['inbox', 'toe'], ['intercept', 'cut']]); }
+  else if (q < .94) ev('post', pickAt([`${n} hits the post. So close for ${A.name}.`, `Off the crossbar. ${n} cannot believe it.`]), [['edge', 'post'], ['edge', 'bar']]);
+  else say(M, 'chance', a, tk.label, `${n} has the ball in the net but the flag is up. Offside.`).clip = { a, sh: shI, as: -1, df: dfI, mv: 'through', end: 'offside' };
 }
 function doSub(M, s, slotIdx, benchIdx) {
   const S = M.sides[s], sl = S.slots[slotIdx], on = S.bench[benchIdx];
@@ -1230,7 +1244,7 @@ function stepTick(M, tk, auto) {
     const second = (M.stat[sl.p.id] || {}).yc > 0, straight = !second && rnd() < .06;
     if ((second || straight) && T.reds < 2) {
       sl.red = true; T.reds++; credit(M, sl.p, 'rc'); M.ev = s ? -3 : 3;
-      say(M, 'red', s, tk.label, second ? `RED CARD. ${sl.p.short} picks up a second yellow. ${T.name} are down to ${11 - T.reds}.` : `STRAIGHT RED. ${sl.p.short} goes in two-footed and is sent off. ${T.name} are down to ${11 - T.reds}.`);
+      say(M, 'red', s, tk.label, second ? `RED CARD. ${sl.p.short} picks up a second yellow. ${T.name} are down to ${11 - T.reds}.` : `STRAIGHT RED. ${sl.p.short} goes in two-footed and is sent off. ${T.name} are down to ${11 - T.reds}.`).clip = { a: s, mv: 'red', sh: T.slots.indexOf(sl) };
     } else if (!second) {
       credit(M, sl.p, 'yc');
       say(M, 'info', s, tk.label, pick([`Yellow card for ${sl.p.short} after a late tackle.`, `${sl.p.short} goes into the book for pulling a shirt.`]));
@@ -1685,6 +1699,201 @@ function announceInc() {
   }
 }
 
+/* ---------- 2D highlights: a top-down pitch that acts out each chance from a catalogue of moves ---------- */
+const PV = { ctx: null, w: 0, h: 0, raf: 0, pos: null, from: null, to: null, t0: 0, dur: 0, clip: null, done: null };
+const TEAMCOL = ['#d81e1e', '#1f8fe8'], GKCOL = ['#ff9d1e', '#16d4c0'];
+const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+const clipsOn = () => store.clips !== false && cur && cur.speed === 1 && !reducedMotion();
+function pvSetup() {
+  const cv = $('pitch2d'); if (!cv.getContext) return;
+  const w = Math.max(280, Math.round(cv.clientWidth || 360)), h = Math.round(w * .62), dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; }
+  PV.ctx = cv.getContext('2d'); PV.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); PV.w = w; PV.h = h;
+}
+/* Where slot i of side s stands. u runs goal to goal (0 is the home goal), v across the pitch. push: +1 camped in the other half, -1 pinned back. */
+function pvBase(s, i, push) {
+  const [role, x, y] = F[cur.teams[s].f][i], d = (92 - y) / 78;
+  let u = .05 + d * .42;
+  if (role !== 'GK') u = push >= 0 ? u + push * (.18 + .2 * d) : u * (1 + push * .38) - push * .02;
+  else u += Math.max(0, push) * .05;
+  const v = .08 + (x / 100) * .84;
+  return s === 0 ? [u, v] : [1 - u, 1 - v];
+}
+/* Both teams in shape around a ball position */
+function pvShape(M, ball, pushA, a) {
+  const p = [[], []];
+  for (const s of [0, 1]) for (let i = 0; i < 11; i++) {
+    const push = a == null ? (s === 0 ? 1 : -1) * (ball[0] - .5) * 1.3 : s === a ? pushA : -pushA;
+    const b = pvBase(s, i, Math.max(-1, Math.min(1, push)));
+    b[1] += (ball[1] - .5) * .12;
+    p[s].push(M.sides[s].slots[i].red ? null : b);
+  }
+  return { p, ball: [ball[0], ball[1], 1], tag: [] };
+}
+const ease = t => t * t * (3 - 2 * t);
+/* A path through keyframes [t, u, v, z?] */
+function pvPath(keys) {
+  return t => {
+    if (t <= keys[0][0]) return keys[0].slice(1);
+    for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) {
+      const a = keys[i - 1], b = keys[i], k = ease((t - a[0]) / (b[0] - a[0] || 1));
+      return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, (a[3] || 1) + ((b[3] || 1) - (a[3] || 1)) * k];
+    }
+    return keys[keys.length - 1].slice(1);
+  };
+}
+/* The catalogue. Everything is written attacking towards u = 1; fl is +1 or -1 for which side of the pitch the move comes down.
+   Each move gives paths for the shooter (sh), the helper (as), a defender (df), and the ball up to the shot at time ts. */
+const C = .5;
+const MOVES = {
+  through: fl => ({ ts: .6, as: [[0, .60, C + fl * .12]], sh: [[0, .72, C - fl * .06], [.55, .87, C - fl * .04]], df: [[0, .80, C], [.6, .86, C + fl * .03]],
+    ball: [[0, .61, C + fl * .12], [.22, .62, C + fl * .11], [.52, .865, C - fl * .04], [.6, .875, C - fl * .04]] }),
+  cross: fl => ({ ts: .62, head: true, as: [[0, .74, C + fl * .36], [.36, .93, C + fl * .40]], sh: [[0, .80, C - fl * .10], [.58, .915, C - fl * .03]], df: [[0, .88, C + fl * .08], [.58, .905, C + fl * .02]],
+    ball: [[0, .75, C + fl * .36], [.36, .935, C + fl * .40], [.47, .93, C + fl * .2, 1.9], [.6, .918, C - fl * .03, 1.3]] }),
+  cutback: fl => ({ ts: .62, as: [[0, .80, C + fl * .30], [.38, .975, C + fl * .22]], sh: [[0, .78, C - fl * .08], [.57, .88, C + fl * .02]], df: [[0, .90, C + fl * .12], [.4, .955, C + fl * .16]],
+    ball: [[0, .81, C + fl * .30], [.38, .98, C + fl * .22], [.57, .885, C + fl * .02]] }),
+  layoff: fl => ({ ts: .64, as: [[0, .66, C + fl * .20]], sh: [[0, .80, C + fl * .10], [.4, .83, C + fl * .08], [.6, .87, C]], df: [[0, .88, C + fl * .02]],
+    ball: [[0, .67, C + fl * .20], [.15, .67, C + fl * .20], [.4, .835, C + fl * .08], [.6, .875, C]] }),
+  goodwork: fl => ({ ts: .6, as: [[0, .60, C - fl * .25], [.35, .78, C - fl * .20]], sh: [[0, .76, C + fl * .06], [.5, .83, C]], df: [[0, .72, C - fl * .16], [.35, .76, C - fl * .12]],
+    ball: [[0, .61, C - fl * .25], [.35, .79, C - fl * .20], [.5, .835, C]] }),
+  longshot: fl => ({ ts: .46, long: true, sh: [[0, .62, C + fl * .10], [.42, .72, C + fl * .06]], df: [[0, .80, C + fl * .02], [.5, .78, C + fl * .04]],
+    ball: [[0, .63, C + fl * .10], [.42, .73, C + fl * .06]] }),
+  press: fl => ({ ts: .68, df: [[0, .80, C + fl * .05], [.3, .79, C + fl * .05], [.7, .84, C + fl * .08]], sh: [[0, .70, C], [.3, .795, C + fl * .04], [.64, .90, C - fl * .03]],
+    ball: [[0, .805, C + fl * .05], [.3, .80, C + fl * .05], [.64, .905, C - fl * .03]] }),
+  freekick: fl => ({ ts: .44, long: true, curl: true, wall: [.845, C + fl * .06], sh: [[0, .715, C + fl * .16], [.4, .765, C + fl * .105]], df: [[0, .845, C + fl * .06]],
+    ball: [[0, .77, C + fl * .10], [.42, .77, C + fl * .10]] }),
+  dribble: fl => ({ ts: .66, sh: [[0, .60, C + fl * .28], [.25, .72, C + fl * .15], [.42, .80, C + fl * .22], [.62, .90, C + fl * .06]], df: [[0, .72, C + fl * .21], [.3, .71, C + fl * .26]], df2: [[0, .81, C + fl * .15], [.45, .80, C + fl * .11]],
+    ball: [[0, .61, C + fl * .28], [.25, .73, C + fl * .15], [.42, .81, C + fl * .22], [.62, .905, C + fl * .06]] }),
+  edge: fl => ({ ts: .46, sh: [[0, .74, C + fl * .10], [.4, .81, C + fl * .04]], df: [[0, .87, C + fl * .01]],
+    ball: [[0, .75, C + fl * .10], [.4, .815, C + fl * .04]] }),
+  run: fl => ({ ts: .6, sh: [[0, .68, C + fl * .12], [.55, .88, C + fl * .10]], df: [[0, .76, C + fl * .04], [.55, .87, C + fl * .05]],
+    ball: [[0, .69, C + fl * .12], [.55, .885, C + fl * .10]] }),
+  nearpost: fl => ({ ts: .56, near: true, sh: [[0, .78, C + fl * .30], [.5, .91, C + fl * .19]], df: [[0, .86, C + fl * .22], [.5, .90, C + fl * .13]],
+    ball: [[0, .79, C + fl * .30], [.5, .915, C + fl * .19]] }),
+  inbox: fl => ({ ts: 9, sh: [[0, .80, C], [.55, .91, C + fl * .03]], df: [[0, .86, C - fl * .10], [.55, .908, C + fl * .02], [.8, .92, C - fl * .04]],
+    ball: [[0, .81, C], [.55, .912, C + fl * .03], [.82, .99, C - fl * .30]] }),
+  intercept: fl => ({ ts: 9, as: [[0, .60, C + fl * .05]], sh: [[0, .74, C - fl * .05], [.5, .86, C - fl * .02]], df: [[0, .82, C + fl * .06], [.45, .78, C + fl * .01]],
+    ball: [[0, .61, C + fl * .05], [.2, .61, C + fl * .05], [.45, .78, C + fl * .01], [.85, .52, C - fl * .30, 1.7]] }),
+  pen: fl => ({ ts: .5, pen: true, sh: [[0, .835, C], [.46, .882, C]], ball: [[0, .89, C], [.48, .89, C]] })
+};
+/* How a shot ends: where the ball and the keeper go after the shot at time ts */
+function pvEnding(end, ts, from, fl, mv) {
+  const g = C + fl * (mv.near ? .045 : -.04), fly = mv.long ? .26 : .17, t1 = Math.min(.9, ts + fly), kp = [[0, .975, C], [ts, .975, C + (mv.near ? fl * .02 : 0)]], ball = [];
+  const z = mv.head || mv.curl ? 1.6 : 1;
+  const mid = mv.curl ? [[ts + fly * .5, (from[0] + 1) / 2, C + fl * .13, 1.9]] : [];
+  if (end === 'goal' || end === 'offside') { ball.push(...mid, [t1, 1.014, g, 1]); kp.push([t1, .978, C + (g > C ? -.035 : .035)]); }
+  else if (end === 'barin') { ball.push([t1 - .03, .998, C + fl * .015, 1.5], [t1 + .05, 1.014, C + fl * .015, 1]); kp.push([t1, .978, C]); }
+  else if (end === 'save' || end === 'hold') { ball.push(...mid, [t1, .972, g, 1]); kp.push([t1, .972, g]); if (end === 'save') ball.push([t1 + .16, .93, g + fl * .2, 1]); }
+  else if (end === 'tip') { ball.push([t1, .975, g, 1.4], [t1 + .16, 1.05, g, 2]); kp.push([t1, .974, g]); }
+  else if (end === 'over') ball.push([t1 + .05, 1.06, C + fl * .03, 2.1]);
+  else if (end === 'wide') ball.push([t1 + .05, 1.05, C - fl * .17, 1]);
+  else if (end === 'post') ball.push([t1, .999, C - fl * .054, 1], [t1 + .2, .9, C - fl * .24, 1]);
+  else if (end === 'bar') ball.push([t1, .999, C + fl * .02, 1.5], [t1 + .2, .9, C + fl * .03, 1.2]);
+  else if (end === 'block') ball.push([ts + .07, from[0] + .045, from[1] - fl * .012, 1], [ts + .3, from[0] - .1, from[1] + fl * .26, 1.3]);
+  return { ball, kp };
+}
+const ENDTEXT = { goal: 'GOAL', barin: 'GOAL', save: 'SAVED', hold: 'SAVED', tip: 'TIPPED OVER', over: 'OVER THE BAR', wide: 'WIDE', post: 'OFF THE POST', bar: 'OFF THE BAR', block: 'BLOCKED', toe: 'TACKLED', cut: 'CUT OUT', offside: 'OFFSIDE' };
+/* Turn an event from the match into something to draw: a function from time (0 to 1) to every dot's place */
+function pvBuild(c, M, tickIndex) {
+  const a = c.a, d = 1 - a, fl = (tickIndex + c.sh) % 2 ? 1 : -1, A = M.sides[a];
+  if (c.mv === 'red') {
+    const base = pvShape(M, [.5, .5], 0, null), at = base.p[a][c.sh] || [.5, .5], out = [at[0], at[1] < .5 ? -.04 : 1.04];
+    return { dur: 2600, a, text: 'RED CARD', textAt: .15, bad: true, frame: t => { const s = pvShape(M, [.5, .5], 0, null); s.p[a][c.sh] = [at[0] + (out[0] - at[0]) * ease(Math.max(0, (t - .3) / .7)), at[1] + (out[1] - at[1]) * ease(Math.max(0, (t - .3) / .7))]; s.tag = [[a, c.sh, A.slots[c.sh].p.short]]; s.ball = [at[0] + (a ? -.03 : .03), at[1], 1]; return s; } };
+  }
+  const mv = MOVES[c.mv](fl), from = mv.ball[mv.ball.length - 1].slice(1), shot = mv.ts < 1;
+  const end = shot ? pvEnding(c.end, mv.ts, from, fl, mv) : { ball: [], kp: [[0, .975, C]] };
+  if (mv.pen) { const side = c.end === 'goal' ? -1 : 1, g = C + fl * .045; end.ball = [[.66, c.end === 'goal' ? 1.014 : .972, g, 1]]; end.kp = [[0, .975, C], [.5, .975, C], [.66, .972, C + fl * .045 * side]]; if (c.end !== 'goal') end.ball.push([.84, .93, g + fl * .2, 1]); }
+  const ballF = pvPath(mv.ball.concat(end.ball)), shF = pvPath(mv.sh), kpF = pvPath(end.kp);
+  /* who helps: the real assister where there is one, otherwise a wide player or midfielder who is not the shooter */
+  let asI = c.as; if (mv.as && (asI == null || asI < 0)) { const want = c.mv === 'cross' ? ['RW', 'LW', 'RB', 'LB'] : ['CM', 'AM', 'DM']; asI = A.slots.findIndex((sl, i) => i !== c.sh && !sl.red && want.includes(sl.role)); if (asI < 0) asI = A.slots.findIndex((sl, i) => i !== c.sh && i > 0 && !sl.red); }
+  let dfI = c.df; if (dfI == null || dfI < 0 || M.sides[d].slots[dfI].red) dfI = M.sides[d].slots.findIndex((sl, i) => i > 0 && !sl.red && DEFW[sl.role] >= 1);
+  const df2I = mv.df2 || mv.wall ? M.sides[d].slots.map((sl, i) => i).filter(i => i > 0 && i !== dfI && !M.sides[d].slots[i].red && DEFW[M.sides[d].slots[i].role] >= .7) : [];
+  const asF = mv.as ? pvPath(mv.as) : null, dfF = mv.df ? pvPath(mv.df) : null, df2F = mv.df2 ? pvPath(mv.df2) : null;
+  const G = p => a === 0 ? p : [1 - p[0], 1 - p[1], p[2]];
+  const good = c.end === 'goal' || c.end === 'barin';
+  return { dur: mv.pen ? 3000 : 3400, a, text: ENDTEXT[c.end] || '', textAt: shot ? Math.min(.86, mv.ts + (mv.long ? .3 : .22)) : .62, bad: !good,
+    frame: t => {
+      const s = pvShape(M, a === 0 ? [.78, C] : [.22, C], mv.pen ? .55 : .85, a), sway = Math.sin(t * 5) * .006;
+      for (const side of [0, 1]) s.p[side].forEach((p, i) => { if (p && i > 0) { p[0] += (side === a ? 1 : -1) * (a === 0 ? 1 : -1) * t * .02; p[1] += sway * (i % 2 ? 1 : -1); } });
+      /* at a penalty everyone but the taker and the keeper waits outside the box */
+      if (mv.pen) for (const side of [0, 1]) s.p[side].forEach((p, i) => { if (p && !(side === d && i === 0)) { const lim = a === 0 ? .82 : .18; if (a === 0 ? p[0] > lim : p[0] < lim) p[0] = lim + (a === 0 ? -1 : 1) * (i % 3) * .012; } });
+      s.p[a][c.sh] = G(shF(t)); s.tag.push([a, c.sh, A.slots[c.sh].p.short]);
+      if (asF && asI >= 0) { s.p[a][asI] = G(asF(t)); if (c.as >= 0) s.tag.push([a, asI, A.slots[asI].p.short]); }
+      if (dfF && dfI >= 0) s.p[d][dfI] = G(dfF(t));
+      if (df2F && df2I[0] != null) s.p[d][df2I[0]] = G(df2F(t));
+      if (mv.wall) df2I.slice(0, 2).forEach((i, k) => { s.p[d][i] = G([mv.wall[0], mv.wall[1] + (k ? .026 : -.026)]); });
+      s.p[d][0] = G(kpF(t));
+      s.ball = G(ballF(t));
+      return s;
+    } };
+}
+function pvDraw(s, label, bad, labelSide) {
+  const x = PV.ctx; if (!x || !s) return;
+  const w = PV.w, h = PV.h, m = 7, X = u => m + u * (w - 2 * m), Y = v => m + v * (h - 2 * m);
+  for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? '#195e28' : '#1d6a2d'; x.fillRect(X(i / 10), 0, (w - 2 * m) / 10 + 1, h); }
+  x.fillStyle = '#195e28'; x.fillRect(0, 0, m, h); x.fillRect(w - m, 0, m, h);
+  x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.2;
+  x.strokeRect(X(0), Y(0), X(1) - X(0), Y(1) - Y(0));
+  x.beginPath(); x.moveTo(X(.5), Y(0)); x.lineTo(X(.5), Y(1)); x.stroke();
+  x.beginPath(); x.arc(X(.5), Y(.5), (Y(1) - Y(0)) * .135, 0, 7); x.stroke();
+  for (const e of [0, 1]) {
+    const dir = e ? -1 : 1, gx = X(e);
+    x.strokeRect(Math.min(gx, gx + dir * (X(.157) - X(0))), Y(.204), X(.157) - X(0), Y(.796) - Y(.204));
+    x.strokeRect(Math.min(gx, gx + dir * (X(.052) - X(0))), Y(.365), X(.052) - X(0), Y(.635) - Y(.365));
+    x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(e ? gx : gx - 4, Y(.446), 4, Y(.554) - Y(.446));
+  }
+  const r = Math.max(4.5, w / 66);
+  for (const side of [0, 1]) s.p[side].forEach((p, i) => {
+    if (!p) return;
+    x.beginPath(); x.arc(X(p[0]), Y(p[1]), r, 0, 7);
+    x.fillStyle = i === 0 ? GKCOL[side] : TEAMCOL[side]; x.fill();
+    x.strokeStyle = '#fff'; x.lineWidth = 1.2; x.stroke();
+  });
+  x.font = `700 ${Math.max(9.5, w / 36)}px Tahoma,Verdana,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'bottom';
+  for (const [side, i, name] of s.tag) { const p = s.p[side][i]; if (!p) continue; const half = x.measureText(name).width / 2 + 3, lx = Math.max(half, Math.min(w - half, X(p[0]))), ly = Math.max(14, Y(p[1]) - r - 2); x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.8)'; x.strokeText(name, lx, ly); x.fillStyle = '#fff'; x.fillText(name, lx, ly); }
+  const b = s.ball, bz = b[2] || 1;
+  if (bz > 1.05) { x.beginPath(); x.ellipse(X(b[0]) + (bz - 1) * 5, Y(b[1]) + (bz - 1) * 6, r * .5, r * .32, 0, 0, 7); x.fillStyle = 'rgba(0,0,0,.35)'; x.fill(); }
+  x.beginPath(); x.arc(X(b[0]), Y(b[1]), r * .68 * (.75 + bz * .25), 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1.4; x.stroke();
+  if (label) {
+    x.font = `700 ${Math.round(w / 13)}px Tahoma,Verdana,sans-serif`; x.textBaseline = 'middle';
+    const tw = x.measureText(label).width + 26, bh = Math.round(w / 9.5);
+    x.fillStyle = bad ? 'rgba(4,16,46,.88)' : TEAMCOL[labelSide]; x.fillRect((w - tw) / 2, 10, tw, bh);
+    x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect((w - tw) / 2, 10, tw, bh);
+    x.fillStyle = bad ? '#ffe000' : '#fff'; x.fillText(label, w / 2, 10 + bh / 2 + 1);
+  }
+}
+function pvCancel() { cancelAnimationFrame(PV.raf); PV.raf = 0; PV.clip = null; PV.done = null; }
+/* Act out one event, then call done() so the match can show the result */
+function pvPlay(c, M, tickIndex, done) {
+  pvSetup(); pvCancel();
+  const clip = pvBuild(c, M, tickIndex), t0 = performance.now();
+  PV.clip = clip; PV.done = done;
+  const step = now => {
+    if (PV.clip !== clip) return;
+    const t = Math.min(1, (now - t0) / clip.dur), s = clip.frame(Math.min(1, t / .9));
+    PV.pos = s; pvDraw(s, t >= clip.textAt * .9 ? clip.text : '', clip.bad, clip.a);
+    if (t < 1) PV.raf = requestAnimationFrame(step); else { PV.clip = null; PV.done = null; PV.raf = 0; done(); }
+  };
+  PV.raf = requestAnimationFrame(step);
+}
+/* Between events: both teams hold their shape and drift with the ball */
+function pvIdle(M, tickIndex, ms) {
+  if (PV.clip) return;
+  pvSetup();
+  const r = mulberry((cur.seed ^ (tickIndex * 2654435761)) | 0), ball = tickIndex === 0 || M.clock === 'HT' || M.done ? [.5, .5] : [.3 + r() * .4, .18 + r() * .64];
+  const to = pvShape(M, ball, 0, null), from = PV.pos && PV.pos.p ? PV.pos : to, t0 = performance.now();
+  cancelAnimationFrame(PV.raf);
+  if (!ms || reducedMotion()) { PV.pos = to; pvDraw(to); return; }
+  const mix = (a, b, k) => !a || !b ? b : [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 1];
+  const step = now => {
+    if (PV.clip) return;
+    const k = ease(Math.min(1, (now - t0) / ms)), s = { p: [0, 1].map(side => to.p[side].map((p, i) => mix(from.p[side][i], p, k))), ball: mix(from.ball, to.ball, k), tag: [] };
+    PV.pos = s; pvDraw(s);
+    PV.raf = k < 1 ? requestAnimationFrame(step) : 0;
+  };
+  PV.raf = requestAnimationFrame(step);
+}
+
 /* ---------- Playing a match ---------- */
 let cur = null, timer = null, lastM = null;
 function showMatch() {
@@ -1752,11 +1961,12 @@ function renderMatch() {
     <b>${M.onT[0]}</b><span>On target</span><b>${M.onT[1]}</b><b>${M.sides[0].reds}</b><span>Red cards</span><b>${M.sides[1].reds}</b>`;
   $('feed').innerHTML = M.feed.slice(0, 60).map(e => `<li class="${e.kind} ${e.s >= 0 ? 's' + e.s : ''}"><time>${e.clock}</time><span>${esc(e.text)}</span></li>`).join('');
   const top = M.feed[0];
-  $('commBar').textContent = top ? top.text : '';
-  $('commBar').className = 'commbar ' + (top && top.s >= 0 && top.kind !== 'info' ? 's' + top.s : '') + (top && (top.kind === 'goal' || top.kind === 'red') && cur.blink === cur.view ? ' ' + top.kind : '');
+  if (!cur.clipping) $('commBar').textContent = top ? top.text : '';
+  if (!cur.clipping) $('commBar').className = 'commbar ' + (top && top.s >= 0 && top.kind !== 'info' ? 's' + top.s : '') + (top && (top.kind === 'goal' || top.kind === 'red') && cur.blink === cur.view ? ' ' + top.kind : '');
   const atHT = M.clock === 'HT' && cur.view >= cur.t && !cur.half2;
   $('playBtn').textContent = cur.running ? 'Pause' : cur.view === 0 ? 'Kick off' : atHT ? 'Start second half' : 'Resume';
   $('speedBtn').textContent = 'Speed ' + cur.speed + 'x';
+  $('clipBtn').textContent = store.clips === false ? 'Highlights off' : cur.speed === 1 ? 'Highlights on' : 'Highlights at 1x only';
   $('skipBtn').classList.toggle('hidden', k === 'live');
   $('ment').classList.toggle('hidden', M.done || !!cur.lineups);
   for (const b of $('ment').querySelectorAll('button')) b.classList.toggle('on', +b.dataset.m === M.ment[me]);
@@ -1773,6 +1983,8 @@ function renderMatch() {
   $('feed').classList.toggle('hidden', lu || (cur.tab !== 'feed' && !M.done));
   $('liveRatings').classList.toggle('hidden', lu || cur.tab !== 'marks' || M.done);
   for (const id of ['stats', 'timeline', 'commBar']) $(id).classList.toggle('hidden', lu);
+  $('pitch2d').classList.toggle('hidden', lu || M.done);
+  if (!lu && !M.done && !PV.clip && !PV.raf) pvIdle(M, cur.view, 0);
   $('mTabs').classList.toggle('hidden', lu || M.done);
   if (lu) $('luBody').innerHTML = cur.teams.map((t, s) => lineupHTML(t, s, me, cur.form[s] || {})).join('');
   $('liveCtrl').classList.toggle('hidden', M.done || lu);
@@ -1803,9 +2015,25 @@ function renderMatch() {
 function delay(kind) { return (kind === 'goal' ? 1500 : kind === 'chance' ? 800 : 280) / cur.speed; }
 function loop() {
   clearTimeout(timer);
-  if (!cur || !cur.running) return;
+  if (!cur || !cur.running || cur.clipping) return;
   if (cur.view >= cur.t) { if (cur.kind === 'live') return liveFrontier(); cur.running = false; renderMatch(); return; }
-  const before = lastM || simulate(cur, cur.view), goalsBefore = before.score[0] + before.score[1], feedBefore = before.feed.length, redsBefore = before.sides[0].reds + before.sides[1].reds;
+  const before = lastM || simulate(cur, cur.view);
+  if (clipsOn()) {
+    /* look one step ahead: if something happens, show it on the pitch first, then reveal it */
+    const next = simulate(cur, cur.view + 1), ev = next.feed.slice(0, next.feed.length - before.feed.length).find(e => e.clip);
+    if (ev) {
+      const view = cur.view, c = ev.clip;
+      cur.clipping = true;
+      $('commBar').textContent = c.mv === 'red' ? 'The referee stops play…' : c.mv === 'pen' ? `Penalty to ${before.sides[c.a].name}…` : c.mv === 'freekick' ? `Free kick to ${before.sides[c.a].name}…` : `${before.sides[c.a].name} come forward…`;
+      $('commBar').className = 'commbar s' + c.a;
+      return pvPlay(c, before, view, () => { if (!cur || cur.view !== view) return; cur.clipping = false; step(before, true); });
+    }
+  }
+  step(before, false);
+}
+/* Move the match on one minute and show it */
+function step(before, clipped) {
+  const goalsBefore = before.score[0] + before.score[1], feedBefore = before.feed.length, redsBefore = before.sides[0].reds + before.sides[1].reds;
   cur.view++; cur.blink = cur.view;
   if (cur.kind === 'live') setSeen(cur.id, cur.view);
   const M = renderMatch();
@@ -1814,7 +2042,9 @@ function loop() {
   const goal = M.score[0] + M.score[1] > goalsBefore, red = M.sides[0].reds + M.sides[1].reds > redsBefore;
   if (goal) flashBoard('Goal ' + M.sides[M.score[0] > before.score[0] ? 0 : 1].name, 'goal');
   else if (red) flashBoard('Red card', 'red');
-  timer = setTimeout(loop, delay(goal || red ? 'goal' : M.feed.length > feedBefore ? 'chance' : ''));
+  const wait = clipped ? 900 : delay(goal || red ? 'goal' : M.feed.length > feedBefore ? 'chance' : '');
+  if (!clipped) pvIdle(M, cur.view, Math.min(wait, 320));
+  timer = setTimeout(loop, wait);
 }
 let flashT = null;
 function flashBoard(text, kind) {
@@ -1824,8 +2054,9 @@ function flashBoard(text, kind) {
   try { if (navigator.vibrate) navigator.vibrate(kind === 'goal' ? [60, 40, 60] : 120); } catch (e) {}
   clearTimeout(flashT); flashT = setTimeout(() => { el.className = 'goalflash'; $('board').classList.remove('hit'); }, 1400 / cur.speed + 300);
 }
+function stopClip() { pvCancel(); if (cur) cur.clipping = false; }
 function leaveMatch() {
-  clearTimeout(timer); clearTimeout(pollT); closeSubs(true);
+  clearTimeout(timer); clearTimeout(pollT); stopClip(); closeSubs(true);
   cur = null; lastM = null;
   $('matchView').classList.add('hidden'); $('buildView').classList.remove('hidden');
   renderBuild(); setTab('squad'); refreshLobby(); if (store.lgCode) loadLeague(store.lgCode);
@@ -1860,14 +2091,16 @@ $('againBtn').onclick = () => {
 $('backBtn').onclick = leaveMatch;
 $('exitBtn').onclick = leaveMatch;
 $('playBtn').onclick = () => {
-  if (cur.running) { cur.running = false; clearTimeout(timer); renderMatch(); return; }
+  if (cur.running) { cur.running = false; clearTimeout(timer); stopClip(); renderMatch(); return; }
   if (cur.view === cur.hi + 1 && !cur.half2) { cur.half2 = true; if (cur.kind === 'live') act('half2').catch(() => {}); else cur.t = cur.ticks.length; }
   cur.err = ''; cur.running = true; loop(); renderMatch();
 };
 $('speedBtn').onclick = () => { cur.speed = cur.speed === 1 ? 3 : cur.speed === 3 ? 8 : 1; renderMatch(); };
+$('clipBtn').onclick = () => { store.clips = store.clips === false; persist(); if (store.clips === false && cur.clipping) { stopClip(); if (cur.running) loop(); } renderMatch(); };
+window.addEventListener('resize', () => { if (cur && lastM && !PV.clip) pvIdle(lastM, cur.view, 0); });
 $('skipBtn').onclick = () => {
   if (cur.kind === 'live') return;
-  clearTimeout(timer);
+  clearTimeout(timer); stopClip();
   if (cur.view > cur.hi) { cur.half2 = true; cur.t = cur.ticks.length; }
   cur.view = cur.t; cur.running = false;
   record(renderMatch()); renderMatch();
@@ -1882,7 +2115,7 @@ let sub = null;
 function openSubs() {
   if (!cur || lastM.done) return;
   sub = { s: cur.me, out: null, inn: null, wasRunning: cur.running };
-  cur.running = false; clearTimeout(timer);
+  cur.running = false; clearTimeout(timer); stopClip();
   if (cur.kind === 'live') { cur.view = Math.min(cur.t, cur.ticks.length); setSeen(cur.id, cur.view); act('hold', { on: true }).catch(() => {}); }
   renderMatch();
   $('subSheet').classList.remove('hidden'); $('subMsg').textContent = '';
