@@ -69,7 +69,7 @@ button{cursor:pointer}
       <div><b id="recL">0</b><small>LOST</small></div>
     </div>
     <div class="formrow" id="formRow"></div>
-    <p class="savenote" id="saveNote">Saved on this device · version 5</p>
+    <p class="savenote" id="saveNote">Saved on this device · version 6</p>
   </div>
 </header>
 
@@ -196,8 +196,9 @@ summary small{color:var(--dim);flex:none}
     <p><b id="budgetText"></b></p>
     <p id="chemLine"></p>
   </div>
-  <div class="chips" id="viewTabs" style="margin:0 0 8px"><button class="chip" data-v="list">Squad list</button><button class="chip" data-v="pitch">Pitch</button></div>
+  <div class="chips" id="viewTabs" style="margin:0 0 8px"><button class="chip" data-v="list">Squad list</button><button class="chip" data-v="attr">Attributes</button><button class="chip" data-v="pitch">Pitch</button></div>
   <div id="viewList"><div id="squadList"></div></div>
+  <div id="viewAttr"><div id="attrList"></div></div>
   <div id="viewPitch">
   <div class="pitch" id="pitch"><div class="box t"></div><div class="box b"></div></div>
   <p class="formnote" id="formNote"></p>
@@ -551,6 +552,12 @@ html,body{font-size:14px;line-height:1.35;background:#04102e linear-gradient(165
 .sq tr.sep td{background:#081f5e;color:var(--dim);font-size:10.5px;padding:3px 5px;cursor:default}
 .sq .r{text-align:right}
 .sq .fm{display:inline}
+.sq.at td.r{width:30px;font-weight:700}
+.sq.at th.r{width:30px}
+.sq td.hi,.at b.hi{color:var(--amber)}
+.sq td.lo,.at b.lo{color:#8fa3d6;font-weight:400}
+.plist small.at{display:block;margin-top:2px;color:var(--dim);font-size:10.5px;letter-spacing:.01em}
+.plist small.at b{font-weight:700;color:#fff;display:inline}
 /* tables */
 .tbl{font-size:12px}
 .tbl th{background:var(--hdr);color:#fff;font-size:10.5px}
@@ -952,6 +959,33 @@ function squadOK(t) {
   if (c > BUDGET) return { ok: false, msg: `Your squad costs £${c}m. Get it down to £${BUDGET}m to play.` };
   return { ok: true, msg: '' };
 }
+/* Attributes out of 20, worked out from a player's rating and position, a small fixed quirk per player, and what they were known for */
+const ALAB = ['Pac', 'Fin', 'Pas', 'Dri', 'Tac', 'Str'], GLAB = ['Han', 'Ref', 'Kic', 'Cmd', '1v1', 'Pac'];
+const ANAME = { Pac: 'Pace', Fin: 'Finishing', Pas: 'Passing', Dri: 'Dribbling', Tac: 'Tackling', Str: 'Strength', Han: 'Handling', Ref: 'Reflexes', Kic: 'Kicking', Cmd: 'Command of area', '1v1': 'One on ones' };
+const ATPL = { GK: [17, 17, 12, 15, 15, 9], CB: [12, 6, 11, 9, 17, 17], RB: [15, 8, 13, 13, 15, 12], LB: [15, 8, 13, 13, 15, 12], DM: [12, 9, 15, 12, 17, 15],
+  CM: [13, 13, 16, 14, 13, 13], AM: [13, 15, 16, 16, 7, 10], RW: [16, 14, 14, 17, 7, 10], LW: [16, 14, 14, 17, 7, 10], ST: [14, 17, 12, 14, 6, 14] };
+const TRAITS = {
+  fast: [0, 3, 'Thierry Henry|Theo Walcott|Gareth Bale|Michael Owen|Kyle Walker|Marc Overmars|Aaron Lennon|Jamie Vardy|Mohamed Salah|Sadio Mane|Raheem Sterling|Pierre-Emerick Aubameyang|Cristiano Ronaldo|Erling Haaland|Arjen Robben|Andrei Kanchelskis|Shaun Wright-Phillips|Leroy Sane|Gabriel Martinelli|Marcus Rashford|Son Heung-min|Fernando Torres|Nicolas Anelka|Ryan Giggs|Ashley Cole|Antonio Valencia|Andy Cole|Virgil van Dijk|Rio Ferdinand|Luis Diaz|Bukayo Saka|Alexander Isak|Damien Duff|Harry Kewell'],
+  slow: [0, -4, 'Peter Crouch|Michael Carrick|Matt Le Tissier|Dimitar Berbatov|Teddy Sheringham|Olivier Giroud|Xabi Alonso|Sami Hyypia|Steve Bruce|Tony Adams|Niall Quinn|Dion Dublin|Gareth Barry|Dietmar Hamann|Gary McAllister|Mark Viduka|Chris Sutton|Duncan Ferguson|Martin Keown|Colin Hendry|Gary Pallister|Mikel Arteta|Juan Mata|Paul Scholes|Zlatan Ibrahimovic|Emile Heskey'],
+  strong: [5, 3, 'Peter Crouch|Alan Shearer|Didier Drogba|Duncan Ferguson|Nemanja Vidic|John Terry|Virgil van Dijk|Erling Haaland|Sami Hyypia|Sol Campbell|Vincent Kompany|Tony Adams|Patrick Vieira|Yaya Toure|Olivier Giroud|Emile Heskey|Romelu Lukaku|Niall Quinn|Dion Dublin|Chris Sutton|Mark Viduka|Diego Costa|Jaap Stam|Marcel Desailly|Les Ferdinand|Mark Hughes|Zlatan Ibrahimovic|Michael Essien|Roy Keane|Harry Kane|Rio Ferdinand|Gabriel Magalhaes|Yakubu|Wayne Rooney'],
+  tech: [3, 2, 'Eden Hazard|Dennis Bergkamp|Gianfranco Zola|David Silva|Jay-Jay Okocha|David Ginola|Matt Le Tissier|Juninho|Eric Cantona|Ryan Giggs|Cristiano Ronaldo|Philippe Coutinho|Santi Cazorla|Riyad Mahrez|Jack Grealish|Phil Foden|Bukayo Saka|Joe Cole|Dimitri Payet|Paolo Di Canio|Arjen Robben|Robert Pires|Bernardo Silva|Martin Odegaard|Cole Palmer|Mesut Ozil|Juan Mata|Luis Suarez|Thierry Henry|Mousa Dembele|Steve McManaman|Dimitar Berbatov|Thiago|Luka Modric'],
+  passer: [2, 2, 'Paul Scholes|Xabi Alonso|Kevin De Bruyne|David Beckham|Steven Gerrard|Cesc Fabregas|Michael Carrick|Luka Modric|Mesut Ozil|Christian Eriksen|David Silva|Martin Odegaard|Thiago|Frank Lampard|Trent Alexander-Arnold|Dennis Bergkamp|Eric Cantona|Rodri|Mikel Arteta|Gary McAllister|Matt Le Tissier|Bruno Fernandes|Teddy Sheringham|Ilkay Gundogan|Santi Cazorla|Gianfranco Zola'],
+  finisher: [1, 2, 'Alan Shearer|Thierry Henry|Sergio Aguero|Harry Kane|Erling Haaland|Ruud van Nistelrooy|Robbie Fowler|Michael Owen|Andy Cole|Ian Wright|Luis Suarez|Robin van Persie|Mohamed Salah|Wayne Rooney|Jimmy Floyd Hasselbaink|Jermain Defoe|Kevin Phillips|Ole Gunnar Solskjaer|Fernando Torres|Jamie Vardy|Alexander Isak|Didier Drogba|Matt Le Tissier|Frank Lampard|Tony Yeboah|Les Ferdinand'],
+  tackler: [4, 2, "Roy Keane|Patrick Vieira|N'Golo Kante|Claude Makelele|Javier Mascherano|Paul Ince|David Batty|Emmanuel Petit|Gilberto Silva|Nemanja Vidic|John Terry|Tony Adams|Rio Ferdinand|Stuart Pearce|Ricardo Carvalho|Marcel Desailly|Declan Rice|Rodri|Fernandinho|Casemiro|Moises Caicedo|Owen Hargreaves|Michael Essien|Fabinho|Scott Parker|Ledley King|Paul McGrath|Jaap Stam|Sol Campbell|Vincent Kompany|Virgil van Dijk|William Saliba"]
+};
+const TRAITMAP = {};
+for (const k in TRAITS) for (const n of TRAITS[k][2].split('|')) (TRAITMAP[n] = TRAITMAP[n] || []).push(TRAITS[k]);
+const ATTR = {};
+function attrs(p) {
+  if (ATTR[p.id]) return ATTR[p.id];
+  const tpl = ATPL[p.pos[0]], r = mulberry(p.id * 7919 + 101), gk = p.pos[0] === 'GK';
+  const v = tpl.map(t => t + Math.round((p.ovr - 88) * (t >= 13 ? .45 : .15)) + Math.floor(r() * 3) - 1);
+  if (!gk) for (const [i, d] of TRAITMAP[p.name] || []) v[i] += d;
+  /* a second position pulls a player a little towards that role */
+  if (!gk && p.pos[1]) ATPL[p.pos[1]].forEach((t, i) => { v[i] += Math.round((t - tpl[i]) * .25); });
+  return ATTR[p.id] = v.map(x => Math.max(1, Math.min(20, x)));
+}
+const attrLine = p => { const a = attrs(p), L = p.pos[0] === 'GK' ? GLAB : ALAB; return L.map((l, i) => `${l} <b class="${a[i] >= 16 ? 'hi' : a[i] <= 8 ? 'lo' : ''}">${a[i]}</b>`).join(' '); };
 /* Chemistry: three or more starters from one club lift each other (+1), five or more lift more (+2) */
 function chemOf(t) {
   const n = {}, by = {};
@@ -1061,7 +1095,7 @@ function cleanStore(s) {
   o.done = strs(s.done, 60, 400); o.won = strs(s.won, 12, 100);
   if (typeof s.my === 'string' && decode(s.my)) o.my = s.my;
   if (typeof s.name === 'string') o.name = s.name.trim().slice(0, 24);
-  o.view = s.view === 'pitch' ? 'pitch' : 'list';
+  o.view = s.view === 'pitch' || s.view === 'attr' ? s.view : 'list';
   if (typeof s.lgCode === 'string' && /^[A-Z0-9]{6}$/.test(s.lgCode)) o.lgCode = s.lgCode;
   if (Array.isArray(s.reports)) o.reports = s.reports.filter(okReport).slice(0, 8);
   if (Array.isArray(s.form)) o.form = s.form.filter(x => x === 'W' || x === 'D' || x === 'L').slice(-10);
@@ -1124,7 +1158,8 @@ function chance(M, a, S, tk) {
   const sh = wpick(A.slots, sl => SHOOTW[sl.role] * Math.pow(eff(sl, tk.min) / 85, 3));
   const keeper = D.slots[0].p.short, n = sh.p.short;
   M.shots[a]++;
-  const pG = Math.min(.38, Math.max(.03, 0.108 * Math.pow(eff(sh, tk.min) / S[d].def, 2) * Math.pow(S[a].att / S[d].gk, 1.5)));
+  const ka = attrs(D.slots[0].p), kq = D.slots[0].p.pos[0] === 'GK' ? (ka[0] + ka[1]) / 2 : 8;
+  const pG = Math.min(.4, Math.max(.03, 0.108 * Math.pow(eff(sh, tk.min) / S[d].def, 2) * Math.pow(S[a].att / S[d].gk, 1.5) * (1 + (attrs(sh.p)[1] - 13) * .015) * (1 - (kq - 16) * .02)));
   const r = rnd();
   if (r < pG) {
     M.score[a]++; M.ev = a ? -2 : 2; M.onT[a]++; M.goals[a].push(n + ' ' + tk.label); M.gid[a].push(sh.p.id); credit(M, sh.p, 'g'); credit(M, sh.p, 'sot');
@@ -1331,9 +1366,16 @@ function renderBuild() {
   $('squadList').innerHTML = '<table class="sq"><thead><tr><th>Pos</th><th>Player</th><th>Club</th><th class="r">Rtg</th><th class="r">Value</th><th class="r">Form</th></tr></thead><tbody>' +
     F[t.f].map(([role], i) => row('xi', i, t.xi[i], role)).join('') + '<tr class="sep"><td colspan="6">Substitutes</td></tr>' + t.bench.map((id, i) => row('bench', i, id)).join('') +
     `</tbody></table><p class="formnote">${chem.clubs.length ? '◆ chemistry link. ' : ''}* playing out of position. Team rating ${full(t) ? teamOvr(t) : '–'}.</p>`;
-  const lv = store.view !== 'pitch';
-  $('viewList').classList.toggle('hidden', !lv); $('viewPitch').classList.toggle('hidden', lv);
-  for (const b of $('viewTabs').querySelectorAll('button')) b.classList.toggle('on', (b.dataset.v === 'list') === lv);
+  /* attributes out of 20 for everyone in the squad, keepers in their own table */
+  const all = F[t.f].map(([role], i) => ({ kind: 'xi', i, lab: role, id: t.xi[i] })).concat(t.bench.map((id, i) => ({ kind: 'bench', i, lab: 'S' + (i + 1), id }))).filter(x => x.id != null);
+  const atable = (rows, L) => !rows.length ? '' : `<table class="sq at"><thead><tr><th>Pos</th><th>Player</th>${L.map(l => `<th class="r" title="${ANAME[l]}">${l}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(x => { const p = P[x.id], a = attrs(p); return `<tr data-kind="${x.kind}" data-i="${x.i}"><td class="pos">${x.lab}</td><td class="n">${esc(p.short)}</td>${a.map(v => `<td class="r ${v >= 16 ? 'hi' : v <= 8 ? 'lo' : ''}">${v}</td>`).join('')}</tr>`; }).join('') + '</tbody></table>';
+  $('attrList').innerHTML = all.length ? atable(all.filter(x => P[x.id].pos[0] === 'GK'), GLAB) + atable(all.filter(x => P[x.id].pos[0] !== 'GK'), ALAB) +
+    '<p class="formnote">Out of 20. Pace, Finishing, Passing, Dribbling, Tackling, Strength. Keepers: Handling, Reflexes, Kicking, Command of area, One on ones, Pace. Finishing and a keeper\'s hands change how often shots go in.</p>'
+    : '<p class="formnote">Pick some players to see their attributes.</p>';
+  const vw = store.view === 'pitch' || store.view === 'attr' ? store.view : 'list';
+  $('viewList').classList.toggle('hidden', vw !== 'list'); $('viewAttr').classList.toggle('hidden', vw !== 'attr'); $('viewPitch').classList.toggle('hidden', vw !== 'pitch');
+  for (const b of $('viewTabs').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === vw);
   $('teamOvr').textContent = full(t) ? teamOvr(t) : '–';
   $('budgetText').textContent = `£${c}m of £${BUDGET}m spent` + (c > BUDGET ? ` · £${c - BUDGET}m over` : ` · £${BUDGET - c}m left`);
   $('budgetFill').style.width = Math.min(100, c / BUDGET * 100) + '%';
@@ -1457,12 +1499,13 @@ function renderPicker() {
     const taken = used(t, p.id) && curId !== p.id, f = pk.role ? fit(p, pk.role) : 1, over = price(p) > left;
     const tag = !pk.role ? '' : f === 1 ? '' : f > .9 ? '<span class="fit">Can play</span>' : '<span class="fit">Out of position</span>';
     return `<li><button data-id="${p.id}" ${taken ? 'disabled' : ''}><span class="ov">${Math.round(val(p))}</span>
-      <span><b>${esc(p.name)}</b><small>${p.pos.join(' / ')} · ${esc(p.club)}${taken ? ' · already in your squad' : ''}</small></span>
+      <span><b>${esc(p.name)}</b><small>${p.pos.join(' / ')} · ${esc(p.club)}${taken ? ' · already in your squad' : ''}</small><small class="at">${attrLine(p)}</small></span>
       <span class="pr ${over ? 'over' : ''}">£${price(p)}m${tag}</span></button></li>`;
   }).join('') || '<li><p style="color:var(--dim);padding:12px 2px">No players match. They must have played in the Premier League.</p></li>';
 }
 function closePicker() { $('pickSheet').classList.add('hidden'); pk = null; }
 $('pitch').onclick = $('bench').onclick = e => { const b = e.target.closest('.slot'); if (b) openPicker(b.dataset.kind, +b.dataset.i); };
+$('attrList').onclick = e => { const r = e.target.closest('tr[data-kind]'); if (r) openPicker(r.dataset.kind, +r.dataset.i); };
 $('squadList').onclick = e => { const r = e.target.closest('tr[data-kind]'); if (r) openPicker(r.dataset.kind, +r.dataset.i); };
 $('viewTabs').onclick = e => { const b = e.target.closest('button'); if (b) { store.view = b.dataset.v; persist(); renderBuild(); } };
 $('pickSearch').oninput = renderPicker;
