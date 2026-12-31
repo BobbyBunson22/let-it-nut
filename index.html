@@ -71,7 +71,7 @@ button{cursor:pointer}
       <div><b id="recL">0</b><small>LOST</small></div>
     </div>
     <div class="formrow" id="formRow"></div>
-    <p class="savenote" id="saveNote">Record saved on this device</p>
+    <p class="savenote" id="saveNote">Saved on this device · version 4</p>
   </div>
 </header>
 
@@ -1894,6 +1894,10 @@ function renderLeague() {
   }
   const l = lg, me = l.me, chips = f => f.slice(-5).map(x => `<i class="fc ${x}">${x}</i>`).join('');
   const nm = i => esc(l.members[i].name);
+  /* the creator can hand a player a fresh personal link if they have lost access on their phone */
+  const others = l.members.map((m, i) => ({ m, i })).filter(x => !x.m.ai && x.i !== me);
+  const playersHTML = !(l.owner && l.status !== 'open' && others.length) ? '' : '<h3 class="lgsub">Players</h3><p>If someone cannot see the league on their phone, send them a new player link. Opening it puts their team on that phone.</p><ul class="lgres">' +
+    others.map(x => `<li><span>${esc(x.m.name)}</span><b></b><span><button class="btn mini" data-act="seat" data-i="${x.i}">New player link</button></span></li>`).join('') + '</ul>';
   let h = `<p class="lghead">${esc(l.name)}</p>`;
   if (l.status === 'open') {
     const humans = l.members.length, total = Math.max(6, humans + humans % 2);
@@ -1923,6 +1927,7 @@ function renderLeague() {
       const btn = !f.res && l.owner && !mine && human && rr === r ? `<button class="btn mini" data-act="auto" data-fi="${fi}">Auto-play</button>` : '';
       return `<li class="${mine ? 'me' : ''}"><span>${nm(f.h)}</span><b>${mid}</b><span>${nm(f.a)} ${btn}</span></li>`;
     }).join('');
+    h += playersHTML;
     if (r != null) h += `<h3 class="lgsub">Round ${r + 1}</h3><ul class="lgres">${showRound(r)}</ul>`;
     const last = r == null ? rounds - 1 : r - 1;
     if (last >= 0) h += `<h3 class="lgsub">Round ${last + 1} results</h3><ul class="lgres">${showRound(last)}</ul>`;
@@ -1933,10 +1938,6 @@ function renderLeague() {
       fl.sort((x, y) => y.f - x.f).map(x => `<li><span>${esc(x.p.name)}</span><b>${x.f > 0 ? '+' + x.f : x.f}</b><span>${x.a.map(v => (+v).toFixed(1)).join(', ')}</span></li>`).join('') + '</ul>';
     h += `<button class="btn" data-act="share" style="width:100%;margin-top:12px">Share this league</button>`;
   }
-  /* the creator can hand a player a fresh personal link if they have lost access on their phone */
-  const others = l.members.map((m, i) => ({ m, i })).filter(x => !x.m.ai && x.i !== me);
-  if (l.owner && l.status !== 'open' && others.length) h += '<h3 class="lgsub">Players</h3><p>If someone cannot see the league on their phone, send them a new player link. Opening it puts their team on that phone.</p><ul class="lgres">' +
-    others.map(x => `<li><span>${esc(x.m.name)}</span><b></b><span><button class="btn mini" data-act="seat" data-i="${x.i}">New player link</button></span></li>`).join('') + '</ul>';
   h += `<p class="msg" id="lgMsg2">${esc(lgNote)}</p><div class="row" style="margin-top:10px"><button class="btn mini" data-act="back">${me < 0 ? 'Stop watching' : 'All leagues'}</button>${me < 0 ? '' : `<button class="btn mini" data-act="quit">${l.owner ? 'Delete this league' : 'Leave this league'}</button>`}</div>`;
   $('lgBody').innerHTML = h;
 }
