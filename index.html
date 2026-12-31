@@ -69,7 +69,7 @@ button{cursor:pointer}
       <div><b id="recL">0</b><small>LOST</small></div>
     </div>
     <div class="formrow" id="formRow"></div>
-    <p class="savenote" id="saveNote">Saved on this device · version 8</p>
+    <p class="savenote" id="saveNote">Saved on this device · version 9</p>
   </div>
 </header>
 
@@ -341,10 +341,12 @@ summary small{color:var(--dim);flex:none}
     <div class="lu" id="luBody"></div>
     <button class="btn go" id="luGo" style="margin-top:12px">Kick off</button>
   </div>
-  <canvas class="pitch2d" id="pitch2d" role="img" aria-label="Top-down view of the pitch showing the move being described"></canvas>
-  <div class="commbar" id="commBar" aria-live="polite"></div>
-  <div class="timeline" id="timeline"></div>
-  <div class="stats" id="stats"></div>
+  <div class="stage" id="stage">
+    <div class="commbar" id="commBar" aria-live="polite"></div>
+    <div class="timeline" id="timeline"></div>
+    <div class="stats" id="stats"></div>
+    <canvas class="pitch2d hidden" id="pitch2d" role="img" aria-label="Top-down view of the pitch showing the move being described"></canvas>
+  </div>
   <div class="final hidden" id="final">
     <h2 id="finalHead"></h2>
     <p id="finalText"></p>
@@ -589,7 +591,8 @@ html,body{font-size:14px;line-height:1.35;background:#04102e linear-gradient(165
 .scorers{font-size:11px}
 .goalflash{display:none!important}
 .board.hit{animation:none}
-.pitch2d{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:#195e28}
+.stage{position:relative}
+.pitch2d{display:block;position:absolute;left:0;top:6px;width:100%;z-index:2;border:1px solid var(--line);background:#195e28}
 .commbar{min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14.5px;line-height:1.25;padding:8px 10px;margin-top:6px;border:1px solid var(--line);background:#0c2466;color:#fff;text-wrap:balance}
 .commbar.s0{background:var(--home)}
 .commbar.s1{background:var(--away)}
@@ -1706,8 +1709,9 @@ const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-m
 const clipsOn = () => store.clips !== false && cur && cur.speed === 1 && !reducedMotion();
 function pvSetup() {
   const cv = $('pitch2d'); if (!cv.getContext) return;
-  const w = Math.max(280, Math.round(cv.clientWidth || 360)), h = Math.round(w * .62), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(280, Math.round($('stage').clientWidth || 360)), h = Math.round(w * .62), dpr = Math.min(2, window.devicePixelRatio || 1);
   if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; }
+  $('stage').style.minHeight = (h + 8) + 'px';
   PV.ctx = cv.getContext('2d'); PV.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); PV.w = w; PV.h = h;
 }
 /* Where slot i of side s stands. u runs goal to goal (0 is the home goal), v across the pitch. push: +1 camped in the other half, -1 pinned back. */
@@ -1827,7 +1831,7 @@ function pvBuild(c, M, tickIndex) {
       return s;
     } };
 }
-function pvDraw(s, label, bad, labelSide) {
+function pvDraw(s, label, bad, labelSide, caption) {
   const x = PV.ctx; if (!x || !s) return;
   const w = PV.w, h = PV.h, m = 7, X = u => m + u * (w - 2 * m), Y = v => m + v * (h - 2 * m);
   for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? '#195e28' : '#1d6a2d'; x.fillRect(X(i / 10), 0, (w - 2 * m) / 10 + 1, h); }
@@ -1854,6 +1858,11 @@ function pvDraw(s, label, bad, labelSide) {
   const b = s.ball, bz = b[2] || 1;
   if (bz > 1.05) { x.beginPath(); x.ellipse(X(b[0]) + (bz - 1) * 5, Y(b[1]) + (bz - 1) * 6, r * .5, r * .32, 0, 0, 7); x.fillStyle = 'rgba(0,0,0,.35)'; x.fill(); }
   x.beginPath(); x.arc(X(b[0]), Y(b[1]), r * .68 * (.75 + bz * .25), 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1.4; x.stroke();
+  if (caption) {
+    x.font = `700 ${Math.max(11, Math.round(w / 30))}px Tahoma,Verdana,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = 'rgba(4,16,46,.82)'; x.fillRect(0, h - 22, w, 22);
+    x.fillStyle = '#fff'; x.fillText(caption, w / 2, h - 10.5);
+  }
   if (label) {
     x.font = `700 ${Math.round(w / 13)}px Tahoma,Verdana,sans-serif`; x.textBaseline = 'middle';
     const tw = x.measureText(label).width + 26, bh = Math.round(w / 9.5);
@@ -1862,38 +1871,21 @@ function pvDraw(s, label, bad, labelSide) {
     x.fillStyle = bad ? '#ffe000' : '#fff'; x.fillText(label, w / 2, 10 + bh / 2 + 1);
   }
 }
-function pvCancel() { cancelAnimationFrame(PV.raf); PV.raf = 0; PV.clip = null; PV.done = null; }
-/* Act out one event, then call done() so the match can show the result */
-function pvPlay(c, M, tickIndex, done) {
-  pvSetup(); pvCancel();
+function pvCancel() { cancelAnimationFrame(PV.raf); PV.raf = 0; PV.clip = null; PV.done = null; $('pitch2d').classList.add('hidden'); }
+/* Act out one event on the pitch, then go back to the match screen and call done() so the result can be shown */
+function pvPlay(c, M, tickIndex, caption, done) {
+  pvCancel(); pvSetup();
   const clip = pvBuild(c, M, tickIndex), t0 = performance.now();
   PV.clip = clip; PV.done = done;
+  $('pitch2d').classList.remove('hidden');
   const step = now => {
     if (PV.clip !== clip) return;
-    const t = Math.min(1, (now - t0) / clip.dur), s = clip.frame(Math.min(1, t / .9));
-    PV.pos = s; pvDraw(s, t >= clip.textAt * .9 ? clip.text : '', clip.bad, clip.a);
-    if (t < 1) PV.raf = requestAnimationFrame(step); else { PV.clip = null; PV.done = null; PV.raf = 0; done(); }
+    const t = Math.min(1, (now - t0) / clip.dur), s = clip.frame(Math.min(1, t / .88)), shown = t >= clip.textAt * .88;
+    pvDraw(s, shown ? clip.text : '', clip.bad, clip.a, shown ? '' : caption);
+    if (t < 1) PV.raf = requestAnimationFrame(step); else { pvCancel(); done(); }
   };
   PV.raf = requestAnimationFrame(step);
 }
-/* Between events: both teams hold their shape and drift with the ball */
-function pvIdle(M, tickIndex, ms) {
-  if (PV.clip) return;
-  pvSetup();
-  const r = mulberry((cur.seed ^ (tickIndex * 2654435761)) | 0), ball = tickIndex === 0 || M.clock === 'HT' || M.done ? [.5, .5] : [.3 + r() * .4, .18 + r() * .64];
-  const to = pvShape(M, ball, 0, null), from = PV.pos && PV.pos.p ? PV.pos : to, t0 = performance.now();
-  cancelAnimationFrame(PV.raf);
-  if (!ms || reducedMotion()) { PV.pos = to; pvDraw(to); return; }
-  const mix = (a, b, k) => !a || !b ? b : [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 1];
-  const step = now => {
-    if (PV.clip) return;
-    const k = ease(Math.min(1, (now - t0) / ms)), s = { p: [0, 1].map(side => to.p[side].map((p, i) => mix(from.p[side][i], p, k))), ball: mix(from.ball, to.ball, k), tag: [] };
-    PV.pos = s; pvDraw(s);
-    PV.raf = k < 1 ? requestAnimationFrame(step) : 0;
-  };
-  PV.raf = requestAnimationFrame(step);
-}
-
 /* ---------- Playing a match ---------- */
 let cur = null, timer = null, lastM = null;
 function showMatch() {
@@ -1961,8 +1953,8 @@ function renderMatch() {
     <b>${M.onT[0]}</b><span>On target</span><b>${M.onT[1]}</b><b>${M.sides[0].reds}</b><span>Red cards</span><b>${M.sides[1].reds}</b>`;
   $('feed').innerHTML = M.feed.slice(0, 60).map(e => `<li class="${e.kind} ${e.s >= 0 ? 's' + e.s : ''}"><time>${e.clock}</time><span>${esc(e.text)}</span></li>`).join('');
   const top = M.feed[0];
-  if (!cur.clipping) $('commBar').textContent = top ? top.text : '';
-  if (!cur.clipping) $('commBar').className = 'commbar ' + (top && top.s >= 0 && top.kind !== 'info' ? 's' + top.s : '') + (top && (top.kind === 'goal' || top.kind === 'red') && cur.blink === cur.view ? ' ' + top.kind : '');
+  $('commBar').textContent = top ? top.text : '';
+  $('commBar').className = 'commbar ' + (top && top.s >= 0 && top.kind !== 'info' ? 's' + top.s : '') + (top && (top.kind === 'goal' || top.kind === 'red') && cur.blink === cur.view ? ' ' + top.kind : '');
   const atHT = M.clock === 'HT' && cur.view >= cur.t && !cur.half2;
   $('playBtn').textContent = cur.running ? 'Pause' : cur.view === 0 ? 'Kick off' : atHT ? 'Start second half' : 'Resume';
   $('speedBtn').textContent = 'Speed ' + cur.speed + 'x';
@@ -1982,9 +1974,8 @@ function renderMatch() {
   $('lineups').classList.toggle('hidden', !lu);
   $('feed').classList.toggle('hidden', lu || (cur.tab !== 'feed' && !M.done));
   $('liveRatings').classList.toggle('hidden', lu || cur.tab !== 'marks' || M.done);
-  for (const id of ['stats', 'timeline', 'commBar']) $(id).classList.toggle('hidden', lu);
-  $('pitch2d').classList.toggle('hidden', lu || M.done);
-  if (!lu && !M.done && !PV.clip && !PV.raf) pvIdle(M, cur.view, 0);
+  $('stage').classList.toggle('hidden', lu);
+  if (!lu) pvSetup();
   $('mTabs').classList.toggle('hidden', lu || M.done);
   if (lu) $('luBody').innerHTML = cur.teams.map((t, s) => lineupHTML(t, s, me, cur.form[s] || {})).join('');
   $('liveCtrl').classList.toggle('hidden', M.done || lu);
@@ -2024,9 +2015,8 @@ function loop() {
     if (ev) {
       const view = cur.view, c = ev.clip;
       cur.clipping = true;
-      $('commBar').textContent = c.mv === 'red' ? 'The referee stops play…' : c.mv === 'pen' ? `Penalty to ${before.sides[c.a].name}…` : c.mv === 'freekick' ? `Free kick to ${before.sides[c.a].name}…` : `${before.sides[c.a].name} come forward…`;
-      $('commBar').className = 'commbar s' + c.a;
-      return pvPlay(c, before, view, () => { if (!cur || cur.view !== view) return; cur.clipping = false; step(before, true); });
+      const caption = c.mv === 'red' ? 'The referee stops play' : c.mv === 'pen' ? `Penalty to ${before.sides[c.a].name}` : c.mv === 'freekick' ? `Free kick to ${before.sides[c.a].name}` : `${next.clock} · ${before.sides[c.a].name} come forward`;
+      return pvPlay(c, before, view, caption, () => { if (!cur || cur.view !== view) return; cur.clipping = false; step(before, true); });
     }
   }
   step(before, false);
@@ -2042,9 +2032,7 @@ function step(before, clipped) {
   const goal = M.score[0] + M.score[1] > goalsBefore, red = M.sides[0].reds + M.sides[1].reds > redsBefore;
   if (goal) flashBoard('Goal ' + M.sides[M.score[0] > before.score[0] ? 0 : 1].name, 'goal');
   else if (red) flashBoard('Red card', 'red');
-  const wait = clipped ? 900 : delay(goal || red ? 'goal' : M.feed.length > feedBefore ? 'chance' : '');
-  if (!clipped) pvIdle(M, cur.view, Math.min(wait, 320));
-  timer = setTimeout(loop, wait);
+  timer = setTimeout(loop, delay(goal || red ? 'goal' : M.feed.length > feedBefore ? 'chance' : ''));
 }
 let flashT = null;
 function flashBoard(text, kind) {
@@ -2097,7 +2085,6 @@ $('playBtn').onclick = () => {
 };
 $('speedBtn').onclick = () => { cur.speed = cur.speed === 1 ? 3 : cur.speed === 3 ? 8 : 1; renderMatch(); };
 $('clipBtn').onclick = () => { store.clips = store.clips === false; persist(); if (store.clips === false && cur.clipping) { stopClip(); if (cur.running) loop(); } renderMatch(); };
-window.addEventListener('resize', () => { if (cur && lastM && !PV.clip) pvIdle(lastM, cur.view, 0); });
 $('skipBtn').onclick = () => {
   if (cur.kind === 'live') return;
   clearTimeout(timer); stopClip();
