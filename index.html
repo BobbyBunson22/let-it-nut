@@ -69,7 +69,7 @@ button{cursor:pointer}
       <div><b id="recL">0</b><small>LOST</small></div>
     </div>
     <div class="formrow" id="formRow"></div>
-    <p class="savenote" id="saveNote">Saved on this device · version 10</p>
+    <p class="savenote" id="saveNote">Saved on this device · version 11</p>
   </div>
 </header>
 
@@ -376,6 +376,7 @@ summary small{color:var(--dim);flex:none}
     <button class="btn" id="subsBtn">Subs</button>
     <button class="btn" id="skipBtn">Skip to end</button>
     <button class="btn" id="clipBtn">Highlights on</button>
+    <button class="btn hidden" id="jumpBtn">Jump to live</button>
   </div>
   <div class="ment" id="ment" role="group" aria-label="Your team's approach">
     <button data-m="-1">Defend</button><button data-m="0">Balanced</button><button data-m="1">Attack</button>
@@ -607,6 +608,7 @@ html,body{font-size:14px;line-height:1.35;background:#04102e linear-gradient(165
 .ment{border-radius:0;background:#020a20;border-color:var(--line);padding:0;gap:0}
 .ment button{border-radius:0;font-size:12px;padding:8px 2px}
 .ment button.on{background:var(--amber);color:#000}
+.ment button:disabled{opacity:.45}
 .feed{gap:0;border:1px solid var(--line)}
 .feed li{border-radius:0;border:0;border-left:4px solid transparent;border-top:1px solid rgba(255,255,255,.1);background:rgba(10,32,98,.9);padding:5px 7px;font-size:12px;grid-template-columns:38px 1fr}
 .feed li:first-child{border-top:0}
@@ -1781,6 +1783,14 @@ function syncLive(st) {
   cur.otherHold = cur.me === 0 ? !!st.hold_g : !!st.hold_h;
   cur.seenFlags = { h: !!st.seen_h, g: !!st.seen_g };
 }
+/* In a shared match a change lands at the live point. If the match has already been played well past what you are watching, you cannot change it from here. */
+function liveCan() {
+  if (!cur || cur.kind !== 'live') return { can: true };
+  const T = cur.ticks.length, opp = cur.teams[1 - cur.me].name;
+  if (cur.t >= T && cur.view < T) return { can: false, note: `This match has already been played to full time, by ${opp} or by the computer on your behalf. You are watching it back, so it cannot be changed now.` };
+  if (cur.t - cur.view > 6) return { can: false, jump: true, note: `This match has already been played up to ${cur.ticks[Math.min(cur.t, T) - 1].label || 'half time'}. Catch up or jump to the live point to make changes.` };
+  return { can: true };
+}
 /* Keep a live match in step with the server while it is on screen */
 let pollT = null;
 function poll() {
@@ -2112,7 +2122,11 @@ function renderMatch() {
   $('clipBtn').textContent = store.clips === false ? 'Highlights off' : cur.speed === 1 ? 'Highlights on' : 'Highlights at 1x only';
   $('skipBtn').classList.toggle('hidden', k === 'live');
   $('ment').classList.toggle('hidden', M.done || !!cur.lineups);
-  for (const b of $('ment').querySelectorAll('button')) b.classList.toggle('on', +b.dataset.m === M.ment[me]);
+  const lc = liveCan();
+  if (cur.pendingMent != null && M.ment[me] === cur.pendingMent) cur.pendingMent = null;
+  for (const b of $('ment').querySelectorAll('button')) { b.classList.toggle('on', +b.dataset.m === (cur.pendingMent != null ? cur.pendingMent : M.ment[me])); b.disabled = !lc.can; }
+  $('subsBtn').disabled = !lc.can;
+  $('jumpBtn').classList.toggle('hidden', !lc.jump);
   /* match timeline: home chances above the line, away below, goals in amber, red cards in red */
   const N = cur.ticks.length, col = ['var(--home)', 'var(--away)'];
   $('timeline').innerHTML = `<svg viewBox="0 0 ${N} 20" preserveAspectRatio="none" role="img" aria-label="Match timeline of chances, goals and red cards"><line x1="0" x2="${N}" y1="10" y2="10" stroke="var(--line)" stroke-width=".6"/>` +
@@ -2131,7 +2145,7 @@ function renderMatch() {
   if (lu) $('luBody').innerHTML = cur.teams.map((t, s) => lineupHTML(t, s, me, cur.form[s] || {})).join('');
   $('liveCtrl').classList.toggle('hidden', M.done || lu);
   $('final').classList.toggle('hidden', !M.done);
-  const note = cur.err ? cur.err : k === 'live' && !M.done && cur.otherHold && cur.view >= cur.t ? `Waiting for ${M.sides[1 - me].name} to make a change. The match carries on when they are done.` : '';
+  const note = cur.err ? cur.err : k === 'live' && !M.done && cur.otherHold && cur.view >= cur.t ? `Waiting for ${M.sides[1 - me].name} to make a change. The match carries on when they are done.` : !M.done && !lc.can ? lc.note : '';
   $('waitMsg').textContent = note; $('waitMsg').classList.toggle('hidden', !note);
   if (M.done) {
     const a = M.score[me], b = M.score[1 - me];
@@ -2215,7 +2229,11 @@ $('nextChallenge').onclick = () => {
 $('ment').onclick = e => {
   const b = e.target.closest('button'); if (!b || !cur || lastM.done) return;
   const m = +b.dataset.m; if (lastM.ment[cur.me] === m) return;
-  if (cur.kind === 'live') { cur.view = Math.min(cur.t, cur.ticks.length); return act('tactic', { m }).then(() => { if (cur) renderMatch(); }, () => {}); }
+  if (cur.kind === 'live') {
+    if (!liveCan().can) return;
+    cur.pendingMent = m; renderMatch();
+    return act('tactic', { m }).then(() => { if (cur) renderMatch(); }, () => { if (cur) { cur.pendingMent = null; cur.err = 'That change did not save. Check your connection.'; renderMatch(); } });
+  }
   cur.tactics = cur.tactics.filter(t => !(t.t === cur.view && t.s === cur.me)).concat({ t: cur.view, s: cur.me, m });
   renderMatch();
 };
@@ -2234,6 +2252,13 @@ $('playBtn').onclick = () => {
   if (cur.view === cur.hi + 1 && !cur.half2) { cur.half2 = true; if (cur.kind === 'live') act('half2').catch(() => {}); else cur.t = cur.ticks.length; }
   cur.err = ''; cur.running = true; loop(); renderMatch();
 };
+$('jumpBtn').onclick = () => {
+  if (!cur || cur.kind !== 'live') return;
+  clearTimeout(timer); stopClip();
+  cur.view = Math.min(cur.t, cur.ticks.length); setSeen(cur.id, cur.view);
+  const M = renderMatch();
+  if (M.done) { cur.running = false; record(M); renderMatch(); } else if (cur.running) loop();
+};
 $('speedBtn').onclick = () => { cur.speed = cur.speed === 1 ? 3 : cur.speed === 3 ? 8 : 1; renderMatch(); };
 $('clipBtn').onclick = () => { store.clips = store.clips === false; persist(); if (store.clips === false && cur.clipping) { stopClip(); if (cur.running) loop(); } renderMatch(); };
 $('skipBtn').onclick = () => {
@@ -2251,10 +2276,10 @@ $('resultBtn').onclick = () => {
 /* ---------- Substitutions ---------- */
 let sub = null;
 function openSubs() {
-  if (!cur || lastM.done) return;
+  if (!cur || lastM.done || !liveCan().can) return;
   sub = { s: cur.me, out: null, inn: null, wasRunning: cur.running };
   cur.running = false; clearTimeout(timer); stopClip();
-  if (cur.kind === 'live') { cur.view = Math.min(cur.t, cur.ticks.length); setSeen(cur.id, cur.view); act('hold', { on: true }).catch(() => {}); }
+  if (cur.kind === 'live') act('hold', { on: true }).catch(() => {});
   renderMatch();
   $('subSheet').classList.remove('hidden'); $('subMsg').textContent = '';
   renderSubs();
