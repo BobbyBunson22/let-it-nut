@@ -1,5 +1,7 @@
 # Let It Nut
 
-Pick your all-time Premier League XI, play a league season, and take on a friend in a live match.
+Build a £300m squad of Premier League greats, win the league and take on your mates.
 
-The whole app is `index.html`. Live friend matches are stored in Supabase (table `lin_matches`, reached through the `lin_*` functions).
+- `index.html` is the whole app.
+- Leagues and live friend matches are stored in Supabase (tables `lin_leagues` and `lin_matches`, reached only through the `lin_*` functions).
+- `share.png`, the icons and `manifest.webmanifest` control how the link looks when it is shared or added to a home screen.

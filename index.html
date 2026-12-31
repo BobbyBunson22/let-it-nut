@@ -4,7 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Let It Nut</title>
-<meta name="claude:search" content="Let It Nut is a football game where you pick an all-time Premier League team and formation, then watch simulated matches with live commentary, a match timeline, substitutions and tactics. You can play a league season against seven computer clubs with a table and form guide, or challenge a friend to a live match by link. Players get marks out of 10 after each match. It looks like a floodlit night match with a green pitch and an amber scoreboard, similar to a football manager dream team game.">
+<meta name="description" content="Build a £300m squad of Premier League greats, win the league and take on your mates.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Let It Nut">
+<meta property="og:title" content="Let It Nut">
+<meta property="og:description" content="Build a £300m squad of Premier League greats. Win the league. Take on your mates.">
+<meta property="og:image" content="https://bobbybunson22.github.io/let-it-nut/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bobbybunson22.github.io/let-it-nut/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Let It Nut">
+<meta name="twitter:image" content="https://bobbybunson22.github.io/let-it-nut/share.png">
+<meta name="theme-color" content="#0b1411">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Let It Nut">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +63,7 @@ button{cursor:pointer}
 <header class="top">
   <div>
     <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ffc53d"/><g fill="#0b1411"><path d="M32 59C17 52 10 41 10 31h44c0 10-7 21-22 28Z"/><path d="M7 27C7 15 18 9 32 9s25 6 25 18c0 2-1 3-3 3H10c-2 0-3-1-3-3Z"/><rect x="29.5" y="3" width="5" height="8" rx="2"/></g><g fill="none" stroke="#ffc53d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M32 36.5l5.7 4.1-2.2 6.7h-7l-2.2-6.7Z" fill="#ffc53d"/><path d="M32 36.5V31M37.7 40.6l8.5-3M35.5 47.3l3.6 6M28.5 47.3l-3.6 6M26.3 40.6l-8.5-3"/><path d="M14 20.5h36" stroke-width="1.6" opacity=".6"/></g></svg><h1 class="logo"><small>Let it</small><span>Nut</span></h1></div>
-    <p class="tag">Pick your all-time XI. Nutmeg your mates.</p>
+    <p class="tag">Build a £300m squad. Win the league.</p>
   </div>
   <div>
     <div class="record" aria-label="Your record">
@@ -92,6 +109,18 @@ button{cursor:pointer}
 .lgres li span:last-child{text-align:right;color:var(--dim)}
 .lgres li.me{font-weight:700}
 .lgres b{font-family:var(--display);font-size:18px;color:var(--amber)}
+.budget{margin:0 0 10px}
+.budget .bar{height:8px;background:#000;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.budget .bar i{display:block;height:100%;background:var(--amber);width:0}
+.budget p{margin:5px 2px 0;font-size:13px;color:var(--dim)}
+.budget p b{color:var(--chalk);font-variant-numeric:tabular-nums}
+.budget.over .bar i{background:#ff5c5c}
+.budget.over p b{color:#ff8a8a}
+.fm{display:block;font-style:normal;font-size:10.5px;font-weight:700;line-height:1.1}
+.fm.up{color:#7be0a0}.fm.dn{color:#ff8a8a}
+.slot.chem .disc{box-shadow:0 0 0 3px rgba(255,197,61,.85),0 2px 6px rgba(0,0,0,.4)}
+.lgsubhead{font-size:13.5px;color:var(--amber)!important;font-weight:600;margin:-4px 0 8px!important}
+.lgres li .btn{margin-left:6px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .tab{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-align:left;border-bottom-width:4px}
 .tab small{display:block;font-size:11px;letter-spacing:.12em;color:var(--dim)}
@@ -159,18 +188,19 @@ summary small{color:var(--dim);flex:none}
   </nav>
   <div id="tab-squad">
   <ol class="path" id="path" aria-label="Getting started">
-    <li id="p1"><i>1</i>Pick your XI</li><li id="p2"><i>2</i>Warm up</li><li id="p3"><i>3</i>League or friend</li>
+    <li id="p1"><i>1</i>Build a squad</li><li id="p2"><i>2</i>Warm up</li><li id="p3"><i>3</i>League or friend</li>
   </ol>
-  <div class="tabs hidden" role="tablist">
-    <button class="tab on" data-side="0" id="tab0" role="tab"><small>YOUR TEAM</small><b id="tabName0"></b><em id="tabInfo0"></em></button>
-    <button class="tab" data-side="1" id="tab1" role="tab"><small>WARM-UP OPPONENT</small><b id="tabName1"></b><em id="tabInfo1"></em></button>
-  </div>
   <div class="row">
     <input class="field" id="teamName" maxlength="24" aria-label="Team name" placeholder="Team name">
     <select class="field" id="formation" aria-label="Formation"></select>
   </div>
+  <div class="budget" id="budget">
+    <div class="bar"><i id="budgetFill"></i></div>
+    <p><b id="budgetText"></b></p>
+    <p id="chemLine"></p>
+  </div>
   <div class="pitch" id="pitch"><div class="box t"></div><div class="box b"></div></div>
-  <p class="formnote hidden" id="formNote">The small amber number under a player is their average match mark so far.</p>
+  <p class="formnote" id="formNote"></p>
   <div class="rating"><span>Tap a shirt to pick a player</span><span>Team rating <b id="teamOvr">0</b></span></div>
   <div class="benchwrap">
     <h2>Bench <small>up to 5 subs to bring on during the match</small></h2>
@@ -178,8 +208,8 @@ summary small{color:var(--dim);flex:none}
   </div>
   <div class="row">
     <button class="btn" id="fillBtn">Fill the gaps</button>
-    <button class="btn" id="autoBtn">Pick best XI</button>
-    <button class="btn" id="randBtn">Random XI</button>
+    <button class="btn" id="autoBtn">Best squad for £300m</button>
+    <button class="btn" id="randBtn">Random squad</button>
     <button class="btn" id="clearBtn">Clear</button>
   </div>
   <button class="btn go" id="kickBtn">Play warm-up match</button>
@@ -189,25 +219,29 @@ summary small{color:var(--dim);flex:none}
   </div>
   <div id="tab-league" class="hidden">
   <div class="card">
-    <h2>League</h2>
-    <div id="lgSetup">
-      <p>A season against seven nut clubs. Three points for a win, and the other results come in after each of your matches. Change your team between games as the match reports come in.</p>
-      <div class="row">
-        <select class="field" id="lgDiff" aria-label="League standard"><option value="0">Sunday league (easier)</option><option value="1" selected>Top flight</option><option value="2">Invincibles (hard)</option></select>
-        <select class="field" id="lgLen" aria-label="Season length"><option value="1">Sprint: 7 matches</option><option value="2">Full season: 14 matches</option></select>
+    <div id="lgHome">
+      <h2>Leagues</h2>
+      <div id="lgListWrap" class="hidden">
+        <ul class="saved" id="lgList" style="margin:0 0 14px"></ul>
       </div>
-      <button class="btn go" id="lgStart" style="font-size:22px">Start the season</button>
+      <h2>Start a league</h2>
+      <p>Play a season on your own against the nut clubs, or share the link and let friends join with their own squads before you start. You decide when entries close. Each player's form is tracked inside the league and changes how they play.</p>
+      <div class="row">
+        <input class="field" id="lgName" maxlength="30" aria-label="League name" placeholder="League name">
+        <select class="field" id="lgLen" aria-label="Season length"><option value="1">Play everyone once</option><option value="2">Home and away</option></select>
+      </div>
+      <button class="btn go" id="lgCreate" style="font-size:22px">Create league</button>
       <p class="msg" id="lgMsg"></p>
     </div>
-    <div id="lgLive" class="hidden"><div id="lgBody"></div></div>
+    <div id="lgView" class="hidden"><div id="lgBody"></div></div>
   </div>
   </div>
   <div id="tab-friends" class="hidden">
   <div class="card" id="friendCard">
-    <h2>Play a friend</h2>
-    <p>Challenge a friend with a link. They pick their own XI and the match is live between you: the same goals and score on both phones. Open it whenever you like. It waits while either of you makes a sub.</p>
-    <div class="row"><button class="btn" id="myBtn">Save as my team</button><button class="btn" id="challengeBtn">Challenge a friend</button></div>
-    <input class="field hidden" id="linkOut" readonly aria-label="Your challenge link">
+    <h2>One-off match</h2>
+    <p>Challenge a friend with a link. They build their own squad and the match is live between you: the same goals and score on both phones. Your players' current form goes into the match with them. It waits while either of you makes a sub.</p>
+    <button class="btn go" id="challengeBtn" style="font-size:22px">Challenge a friend</button>
+    <input class="field hidden" id="linkOut" readonly aria-label="Your challenge link" style="margin-top:8px">
     <p class="msg" id="friendMsg"></p>
     <h2 style="margin-top:12px">Your matches</h2>
     <p id="matchesEmpty">No friend matches yet.</p>
@@ -225,10 +259,10 @@ summary small{color:var(--dim);flex:none}
     <div id="reportList"></div>
   </div>
   <div class="card">
-    <h2>Saved teams</h2>
-    <div class="row"><button class="btn" id="saveBtn">Save the team on the pitch</button></div>
+    <h2>Spare squads</h2>
+    <div class="row"><button class="btn" id="saveBtn">Save a copy of this squad</button></div>
     <p class="msg" id="shareMsg"></p>
-    <p id="savedEmpty">No saved teams yet.</p>
+    <p id="savedEmpty">Your current squad saves by itself. Copies you keep appear here.</p>
     <ul class="saved" id="savedList"></ul>
   </div>
   </div>
@@ -240,7 +274,7 @@ summary small{color:var(--dim);flex:none}
 .board{background:#000;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
 .clock{font-family:var(--display);color:var(--amber);font-size:22px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 .score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:4px}
-.score .n{font-family:var(--display);font-size:18px;line-height:1.05;overflow-wrap:break-word;min-width:0;text-transform:uppercase}
+.score .n{font-family:var(--display);font-size:16px;line-height:1.05;overflow-wrap:break-word;hyphens:auto;min-width:0;text-transform:uppercase}
 .score .n.h{border-bottom:4px solid var(--home);padding-bottom:4px}
 .score .n.a{border-bottom:4px solid var(--away);padding-bottom:4px}
 .score .g{font-family:var(--display);font-weight:900;font-size:54px;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -258,6 +292,9 @@ summary small{color:var(--dim);flex:none}
 .feed li.s1{border-left-color:var(--away)}
 .feed li.goal{background:#1d1a08;border-color:var(--amber);font-weight:600}
 .feed li.info{color:var(--dim)}
+.feed li.red{background:#2a0d0d;border-color:#ff5c5c;font-weight:600}
+.goalflash.red{background:#ff3b3b;color:#fff}
+.lu li .fm{display:inline;margin-left:4px}
 .final{background:var(--panel);border:1px solid var(--amber);border-radius:10px;padding:12px;margin:10px 0}
 .board{position:relative;overflow:hidden}
 .board.hit{animation:hit .5s ease-out}
@@ -317,8 +354,8 @@ summary small{color:var(--dim);flex:none}
     </div>
     <div class="ctrl">
       <button class="btn" id="againBtn">Play again</button>
-      <button class="btn" id="backBtn">Change teams</button>
-      <button class="btn" id="resultBtn">Copy result</button>
+      <button class="btn" id="backBtn">Back to squad</button>
+      <button class="btn" id="resultBtn">Share result</button>
     </div>
     <p class="msg" id="resultMsg"></p>
     <h2 style="font-size:22px;margin-top:12px">Match report</h2>
@@ -371,20 +408,20 @@ summary small{color:var(--dim);flex:none}
   <div class="in">
     <div><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ffc53d"/><g fill="#0b1411"><path d="M32 59C17 52 10 41 10 31h44c0 10-7 21-22 28Z"/><path d="M7 27C7 15 18 9 32 9s25 6 25 18c0 2-1 3-3 3H10c-2 0-3-1-3-3Z"/><rect x="29.5" y="3" width="5" height="8" rx="2"/></g><g fill="none" stroke="#ffc53d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M32 36.5l5.7 4.1-2.2 6.7h-7l-2.2-6.7Z" fill="#ffc53d"/><path d="M32 36.5V31M37.7 40.6l8.5-3M35.5 47.3l3.6 6M28.5 47.3l-3.6 6M26.3 40.6l-8.5-3"/><path d="M14 20.5h36" stroke-width="1.6" opacity=".6"/></g></svg><h2 id="introTitle"><small>Let it</small><span>Nut</span></h2></div>
     <p class="wait hidden" id="introChal" style="margin:0"></p>
-    <p class="lead">Your all-time Premier League XI against your mate's. Played out, minute by minute.</p>
+    <p class="lead">Build a squad of Premier League greats for £300m. Win the league. Take on your mates.</p>
     <div class="ex">
       <div class="pitch" id="exPitch"><div class="box t"></div><div class="box b"></div></div>
-      <p>An example XI in a 4-3-3. Your pitch starts empty, so every pick is yours.</p>
+      <p id="exNote"></p>
     </div>
     <ol class="steps">
-      <li><i>1</i><div><b>Pick your XI</b><span>Anyone who has played in the Premier League. Choose a formation, eleven starters and a bench.</span></div></li>
-      <li><i>2</i><div><b>Play it out</b><span>The match runs live with commentary. Better players win more often, but anything can happen. Make subs as you go.</span></div></li>
-      <li><i>3</i><div><b>Leagues and mates</b><span>Opened a challenge link? Pick your team and play them live. Or send a mate your own link, and win a league season against the nut clubs while you wait.</span></div></li>
+      <li><i>1</i><div><b>Build your squad</b><span>Any player from the Premier League era, but only £300m to spend. Three or more from one club play better together.</span></div></li>
+      <li><i>2</i><div><b>Win the league</b><span>Matches play out live with commentary. Make subs, change tactics, survive red cards. Players in form play better next time.</span></div></li>
+      <li><i>3</i><div><b>Bring your mates</b><span>Start a league and share the link, or challenge one friend to a live match.</span></div></li>
     </ol>
     <form class="namebox" id="introForm">
       <label for="introName">First, name your team</label>
       <input id="introName" maxlength="24" autocomplete="off" placeholder="e.g. Nutmeg Rovers">
-      <button class="btn go" id="introGo" disabled>Pick my XI</button>
+      <button class="btn go" id="introGo" disabled>Build my squad</button>
     </form>
   </div>
 </div>
@@ -404,6 +441,11 @@ summary small{color:var(--dim);flex:none}
 .plist .ov{font-family:var(--display);font-size:24px;color:var(--amber);text-align:center;font-variant-numeric:tabular-nums}
 .plist b{display:block;font-weight:600}
 .plist small{color:var(--dim);font-size:12px}
+.plist li button{grid-template-columns:40px 1fr auto}
+.plist .pr{font-family:var(--display);font-size:19px;color:var(--chalk);text-align:right;font-variant-numeric:tabular-nums}
+.plist .pr.over{color:#ff8a8a}
+.plist .pr .fit{display:block;font-family:var(--body);margin-top:2px}
+.pickleft{margin:0 0 6px;font-size:13px;color:var(--amber)}
 .plist .fit{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:2px 6px;color:var(--dim)}
 .plist .fit.ok{color:#7be0a0;border-color:#2c6b46}
 .plist li.sel button{background:rgba(255,197,61,.12)}
@@ -420,6 +462,7 @@ summary small{color:var(--dim);flex:none}
       <div style="display:flex;gap:6px"><button class="btn mini" id="pickRemove">Remove</button><button class="btn mini" id="pickClose">Close</button></div></div>
     <input class="field" id="pickSearch" placeholder="Search by name or club" aria-label="Search players">
     <div class="chips" id="pickChips"></div>
+    <p class="pickleft" id="pickLeft"></p>
     <ul class="plist" id="pickList"></ul>
   </div>
 </div>
@@ -715,8 +758,10 @@ const ATTW = { GK: 0, LB: .15, RB: .15, CB: .05, DM: .15, CM: .4, AM: .85, LW: .
 const SHOOTW = { GK: 0, CB: .5, LB: .3, RB: .3, DM: .5, CM: 1.3, AM: 2.6, LW: 3, RW: 3, ST: 5 };
 const ASSISTW = { GK: .05, CB: .2, LB: 1, RB: 1, DM: .8, CM: 2, AM: 3, LW: 2.6, RW: 2.6, ST: 1.5 };
 
-/* ---------- State ---------- */
-const BENCH = 5, MAXSUBS = 5;
+/* ---------- State and squad rules ---------- */
+const BRAND = 'Let It Nut';
+const BENCH = 5, MAXSUBS = 5, BUDGET = 300, BENCHROLES = ['GK', 'CB', 'CM', 'RW', 'ST'];
+const FORMSTEP = 0.012, CHEMSTEP = 0.01, WARM_NAME = 'Nuttingham Forest';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let rnd = Math.random;
@@ -724,28 +769,44 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 function wpick(items, wf) {
   const ws = items.map(wf), t = ws.reduce((a, b) => a + b, 0);
   let r = rnd() * t;
-  for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; }
-  return items[items.length - 1];
+  for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0 && ws[i] > 0) return items[i]; }
+  return items.find((x, i) => ws[i] > 0) || items[items.length - 1];
 }
+const clone = o => JSON.parse(JSON.stringify(o));
 function blankTeam(name, f) { return { name, f, xi: Array(11).fill(null), bench: Array(BENCH).fill(null) }; }
-let teams = [blankTeam('My XI', '4-3-3'), blankTeam('Nuttingham Forest', '4-4-2')];
-const WARM_NAME = 'Nuttingham Forest';
-let side = 0;
-let store = { rec: { w: 0, d: 0, l: 0 }, teams: [], done: [], my: '', name: '', reports: [], warm: false, sent: [], incoming: '', league: null, titles: 0, form: [] };
+let squad = blankTeam('My XI', '4-3-3');
+let store = { rec: { w: 0, d: 0, l: 0 }, teams: [], done: [], my: '', name: '', reports: [], warm: false, titles: 0, form: [], hist: {}, lgCode: '', won: [], pending: [] };
 
-
+/* Price in £m rises steeply with rating, so a squad of superstars will not fit the budget */
+const price = p => Math.round(3 + Math.pow(p.ovr - 80, 1.75) * 0.52);
+const cost = t => t.xi.concat(t.bench).reduce((s, id) => s + (id == null ? 0 : price(P[id])), 0);
 const used = (t, id) => t.xi.includes(id) || t.bench.includes(id);
-function fillTeam(t, random) {
-  t.xi = Array(11).fill(null); t.bench = Array(BENCH).fill(null);
-  F[t.f].forEach(([role], i) => {
-    const c = P.filter(p => p.pos.includes(role) && !used(t, p.id)).sort((a, b) => b.ovr - a.ovr);
-    t.xi[i] = (random ? pick(c.slice(0, 9)) : c[0]).id;
-  });
-  ['GK', 'CB', 'CM', 'RW', 'ST'].forEach((role, i) => {
-    const c = P.filter(p => p.pos[0] === role && !used(t, p.id)).sort((a, b) => b.ovr - a.ovr);
-    t.bench[i] = (random ? pick(c.slice(0, 6)) : c[0]).id;
-  });
+const full = t => t.xi.every(x => x != null);
+function teamOvr(t) {
+  const v = t.xi.map((id, i) => id == null ? 0 : P[id].ovr * fit(P[id], F[t.f][i][0]));
+  return Math.round(v.reduce((a, b) => a + b, 0) / 11);
 }
+function squadOK(t) {
+  t = t || squad;
+  if (!full(t)) return { ok: false, msg: 'Pick all 11 players first.' };
+  const c = cost(t);
+  if (c > BUDGET) return { ok: false, msg: `Your squad costs £${c}m. Get it down to £${BUDGET}m to play.` };
+  return { ok: true, msg: '' };
+}
+/* Chemistry: three or more starters from one club lift each other (+1), five or more lift more (+2) */
+function chemOf(t) {
+  const n = {}, by = {};
+  for (const id of t.xi) if (id != null) n[P[id].club] = (n[P[id].club] || 0) + 1;
+  for (const id of t.xi) if (id != null) by[id] = n[P[id].club] >= 5 ? 2 : n[P[id].club] >= 3 ? 1 : 0;
+  return { by, clubs: Object.keys(n).filter(c => n[c] >= 3).sort((a, b) => n[b] - n[a]).map(c => `${c} ×${n[c]}`) };
+}
+/* Form from a player's last three marks: -3 (cold) to +3 (flying) */
+function formF(a) {
+  if (!Array.isArray(a) || !a.length) return 0;
+  const v = a.reduce((x, y) => x + (+y || 0), 0) / a.length;
+  return Math.max(-3, Math.min(3, Math.round((v - 6.6) * 2)));
+}
+const formTag = f => !f ? '' : `<em class="fm ${f > 0 ? 'up' : 'dn'}">${f > 0 ? '▲' : '▼'}${Math.abs(f)}</em>`;
 function reshape(t, f) {
   const old = t.xi.filter(x => x != null).map(id => P[id]);
   t.f = f; t.xi = Array(11).fill(null);
@@ -759,13 +820,54 @@ function reshape(t, f) {
     t.xi[i] = old.shift().id;
   });
 }
-function teamOvr(t) {
-  const v = t.xi.map((id, i) => id == null ? 0 : P[id].ovr * fit(P[id], F[t.f][i][0]));
-  return Math.round(v.reduce((a, b) => a + b, 0) / 11);
+/* The 16 places in a squad: 11 starters by position, then the bench */
+const places = t => F[t.f].map(([role], i) => ({ kind: 'xi', i, ok: p => p.pos.includes(role), w: 1 }))
+  .concat(BENCHROLES.map((role, i) => ({ kind: 'bench', i, ok: p => p.pos[0] === role, w: .12 })));
+/* Strongest squad the budget allows: start with the cheapest player everywhere, then keep buying the upgrade that gives the most rating per £m */
+function bestBudget(t) {
+  t.xi = Array(11).fill(null); t.bench = Array(BENCH).fill(null);
+  const pl = places(t);
+  for (const s of pl) t[s.kind][s.i] = P.filter(p => s.ok(p) && !used(t, p.id)).sort((a, b) => price(a) - price(b) || b.ovr - a.ovr)[0].id;
+  for (let guard = 0; guard < 400; guard++) {
+    const left = BUDGET - cost(t);
+    let best = null;
+    for (const s of pl) {
+      const curP = P[t[s.kind][s.i]];
+      for (const p of P) {
+        if (!s.ok(p) || p.ovr <= curP.ovr || used(t, p.id)) continue;
+        const dp = price(p) - price(curP); if (dp > left) continue;
+        const v = (p.ovr - curP.ovr) * s.w / Math.max(dp, .5);
+        if (!best || v > best.v) best = { v, s, id: p.id };
+      }
+    }
+    if (!best) break;
+    t[best.s.kind][best.s.i] = best.id;
+  }
 }
-const full = t => t.xi.every(x => x != null);
+/* Fill empty places with the best players the remaining money can cover */
+function fillGaps(t) {
+  const empty = places(t).filter(s => t[s.kind][s.i] == null);
+  empty.forEach((s, n) => {
+    const allow = Math.max(3, (BUDGET - cost(t)) / (empty.length - n)) * (s.kind === 'xi' ? 1.25 : .5);
+    const c = P.filter(p => s.ok(p) && !used(t, p.id));
+    const fits = c.filter(p => price(p) <= allow).sort((a, b) => b.ovr - a.ovr)[0];
+    t[s.kind][s.i] = (fits || c.sort((a, b) => price(a) - price(b))[0]).id;
+  });
+}
+/* A computer club: random formation, players drawn from a rating band, always inside the budget */
+function genTeam(name, seed, lo, hi) {
+  const r = mulberry(seed), rp = a => a[Math.floor(r() * a.length)], t = blankTeam(name, rp(FKEYS));
+  const cand = (test, a, b) => {
+    let c = P.filter(p => test(p) && !used(t, p.id) && p.ovr >= a && p.ovr <= b);
+    if (c.length < 2) c = P.filter(p => test(p) && !used(t, p.id)).sort((x, y) => Math.abs(x.ovr - (a + b) / 2) - Math.abs(y.ovr - (a + b) / 2)).slice(0, 4);
+    return c;
+  };
+  F[t.f].forEach(([role], i) => { t.xi[i] = rp(cand(p => p.pos.includes(role), lo, hi)).id; });
+  BENCHROLES.forEach((role, i) => { t.bench[i] = rp(cand(p => p.pos[0] === role, 80, 84)).id; });
+  return t;
+}
 
-/* ---------- Team codes ---------- */
+/* ---------- Saved teams ---------- */
 function encode(t) {
   const s = JSON.stringify({ n: t.name, f: FKEYS.indexOf(t.f), x: t.xi, b: t.bench });
   return 'B11~' + btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -780,256 +882,37 @@ function decode(code) {
     const bench = (Array.isArray(o.b) ? o.b : []).slice(0, BENCH).map(v => okId(v) ? v : null);
     while (bench.length < BENCH) bench.push(null);
     const seen = new Set(), dedupe = v => (v == null || seen.has(v)) ? null : (seen.add(v), v);
-    return { name: String(o.n || 'Friend XI').slice(0, 24), f: FKEYS[o.f], xi: o.x.map(dedupe), bench: bench.map(dedupe) };
+    return { name: String(o.n || 'My XI').slice(0, 24), f: FKEYS[o.f], xi: o.x.map(dedupe), bench: bench.map(dedupe) };
   } catch (e) { return null; }
 }
 
-/* ---------- Saving: account if available, otherwise this device ---------- */
-const LS = 'best11.v1';
-let cloudDoc = null;
-function games(s) { return s.rec.w + s.rec.d + s.rec.l; }
-function cleanStore(s) {
-  const o = { rec: { w: 0, d: 0, l: 0 }, teams: [], done: [], my: '', name: '', reports: [], warm: !!(s && s.warm), sent: [], incoming: '', league: null, titles: Math.max(0, parseInt(s && s.titles) || 0), form: [] };
-  if (s && Array.isArray(s.form)) o.form = s.form.filter(x => x === 'W' || x === 'D' || x === 'L').slice(-10);
-  try { if (s && okLeague(s.league)) o.league = JSON.parse(JSON.stringify(s.league)); } catch (e) {}
-  if (s && Array.isArray(s.sent)) o.sent = s.sent.filter(c => typeof c === 'string' && c.length < 24).slice(0, 50);
-  if (s && typeof s.incoming === 'string' && s.incoming.length < 400) o.incoming = s.incoming;
-  if (s && s.rec) for (const k of ['w', 'd', 'l']) o.rec[k] = Math.max(0, parseInt(s.rec[k]) || 0);
-  if (s && Array.isArray(s.teams)) o.teams = s.teams.filter(c => typeof c === 'string' && decode(c)).slice(0, 30);
-  if (s && Array.isArray(s.done)) o.done = s.done.filter(c => typeof c === 'string' && c.length < 24).slice(0, 300);
-  if (s && typeof s.my === 'string' && decode(s.my)) o.my = s.my;
-  if (s && typeof s.name === 'string') o.name = s.name.trim().slice(0, 24);
-  if (s && Array.isArray(s.reports)) o.reports = s.reports.filter(okReport).slice(0, 8);
-  return o;
-}
+/* ---------- Saving on this device ---------- */
+const LS = 'lin.store.v2';
 function okReport(r) {
   const row = x => x && Number.isInteger(x.i) && x.i >= 0 && x.i < P.length && typeof x.r === 'string' && GROUP[x.r] && Number.isFinite(x.x);
   return r && Number.isFinite(r.at) && Array.isArray(r.n) && r.n.length === 2 && Array.isArray(r.sc) && r.sc.length === 2 && r.sc.every(Number.isFinite)
     && Array.isArray(r.rows) && r.rows.length === 2 && r.rows.every(t => Array.isArray(t) && t.every(row));
 }
-function loadLocal() { try { store = cleanStore(JSON.parse(localStorage.getItem(LS))); } catch (e) {} }
-let saving = Promise.resolve();
-function persist() {
-  try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) {}
-  if (cloudDoc) { const copy = JSON.parse(JSON.stringify(store)); saving = saving.then(() => cloudDoc.set(copy)).catch(() => {}); }
+function cleanStore(s) {
+  s = s || {};
+  const o = { rec: { w: 0, d: 0, l: 0 }, teams: [], done: [], my: '', name: '', reports: [], warm: !!s.warm, titles: Math.max(0, parseInt(s.titles) || 0), form: [], hist: {}, lgCode: '', won: [], pending: [] };
+  const strs = (a, max, n) => Array.isArray(a) ? a.filter(c => typeof c === 'string' && c.length < max).slice(0, n) : [];
+  if (s.rec) for (const k of ['w', 'd', 'l']) o.rec[k] = Math.max(0, parseInt(s.rec[k]) || 0);
+  if (Array.isArray(s.teams)) o.teams = s.teams.filter(c => typeof c === 'string' && decode(c)).slice(0, 30);
+  o.done = strs(s.done, 60, 400); o.won = strs(s.won, 12, 100);
+  if (typeof s.my === 'string' && decode(s.my)) o.my = s.my;
+  if (typeof s.name === 'string') o.name = s.name.trim().slice(0, 24);
+  if (typeof s.lgCode === 'string' && /^[A-Z0-9]{6}$/.test(s.lgCode)) o.lgCode = s.lgCode;
+  if (Array.isArray(s.reports)) o.reports = s.reports.filter(okReport).slice(0, 8);
+  if (Array.isArray(s.form)) o.form = s.form.filter(x => x === 'W' || x === 'D' || x === 'L').slice(-10);
+  if (s.hist && typeof s.hist === 'object') for (const k of Object.keys(s.hist).slice(0, 300)) if (P[k] && Array.isArray(s.hist[k])) o.hist[k] = s.hist[k].filter(Number.isFinite).slice(-3);
+  if (Array.isArray(s.pending)) o.pending = s.pending.filter(x => x && typeof x.code === 'string' && Number.isInteger(x.fi) && x.res).slice(0, 20);
+  return o;
 }
-async function initCloud() {
-  try {
-    if (!window.claude || !window.claude.use) return;
-    const [d, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    const id = d && user ? await user.id() : null;
-    if (!id || (await user.can('data.write')) === false) return;
-    const doc = d.doc('data/users/' + id + '/best11');
-    const snap = await doc.get();
-    if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;
-    if (snap.exists) {
-      const cloud = cleanStore(snap.data()), local = cleanStore(store);
-      const merged = games(cloud) >= games(local) ? cloud : local;
-      merged.teams = [...new Set([...cloud.teams, ...local.teams])].slice(0, 30);
-      merged.done = [...new Set([...cloud.done, ...local.done])].slice(0, 300);
-      merged.sent = [...new Set([...local.sent, ...cloud.sent])].slice(0, 50);
-      merged.my = local.my || cloud.my;
-      merged.name = local.name || cloud.name;
-      merged.warm = local.warm || cloud.warm;
-      merged.incoming = local.incoming || cloud.incoming;
-      merged.titles = Math.max(local.titles, cloud.titles);
-      merged.league = !cloud.league || (local.league && local.league.res.length >= cloud.league.res.length) ? local.league : cloud.league;
-      const seenAt = new Set();
-      merged.reports = [...local.reports, ...cloud.reports].filter(r => !seenAt.has(r.at) && seenAt.add(r.at)).sort((a, b) => b.at - a.at).slice(0, 8);
-      const hadMine = !!store.my;
-      store = merged;
-      if (!hadMine && store.my && !cur) teams[0] = decode(store.my);
-      else if (store.name && introOpen()) teams[0].name = store.name;
-      if (store.name || store.my) closeIntro();
-    }
-    cloudDoc = doc;
-    $('saveNote').textContent = 'Record saved to your account';
-    persist(); renderRecord(); renderSaved(); renderReports(); if (!cur) renderBuild();
-  } catch (e) {}
-}
-
-/* ---------- Build view ---------- */
-function renderRecord() {
-  $('recW').textContent = store.rec.w; $('recD').textContent = store.rec.d; $('recL').textContent = store.rec.l;
-  $('formRow').innerHTML = (store.form.length ? '<span>Form</span>' + store.form.slice(-5).map(x => `<i class="fc ${x}">${x}</i>`).join('') : '') +
-    (store.titles ? `<span>· ${store.titles} title${store.titles > 1 ? 's' : ''}</span>` : '');
-}
-function slotHTML(kind, i, id, role, x, y, form) {
-  const p = id == null ? null : P[id], avg = p && form && form[p.id];
-  const off = p && kind === 'xi' && fit(p, role) < 1;
-  const pos = kind === 'xi' ? `style="left:${x}%;top:${y}%;--c:var(${side ? '--away' : '--home'})"` : `style="--c:var(${side ? '--away' : '--home'})"`;
-  const label = p ? p.name + ', rated ' + p.ovr + (kind === 'xi' ? ', playing ' + role : ', on the bench') : 'Empty ' + (kind === 'xi' ? role + ' position' : 'bench place') + ', tap to pick';
-  return `<button class="slot ${p ? '' : 'empty'} ${off ? 'off' : ''}" data-kind="${kind}" data-i="${i}" ${pos} aria-label="${esc(label)}">
-    <div class="disc">${p ? Math.round(p.ovr * (kind === 'xi' ? fit(p, role) : 1)) : (kind === 'xi' ? role : '+')}</div><span>${p ? esc(p.short) : ''}${avg ? `<em>${avg.toFixed(1)}</em>` : ''}</span></button>`;
-}
-function renderBuild() {
-  teams[1].name = WARM_NAME;
-  const t = teams[side], form = formMap();
-  $('teamName').disabled = side === 1;
-  for (const s of [0, 1]) {
-    $('tab' + s).classList.toggle('on', s === side);
-    $('tabName' + s).textContent = teams[s].name || 'Unnamed';
-    const got = teams[s].xi.filter(x => x != null).length;
-    $('tabInfo' + s).textContent = teams[s].f + (got === 11 ? ' · rating ' + teamOvr(teams[s]) : ` · ${got} of 11 picked`);
-  }
-  if (document.activeElement !== $('teamName')) $('teamName').value = t.name;
-  $('formation').value = t.f;
-  $('pitch').innerHTML = '<div class="box t"></div><div class="box b"></div>' +
-    F[t.f].map(([role, x, y], i) => slotHTML('xi', i, t.xi[i], role, x, y, side ? null : form)).join('');
-  $('bench').innerHTML = t.bench.map((id, i) => slotHTML('bench', i, id, null, 0, 0, side ? null : form)).join('');
-  $('formNote').classList.toggle('hidden', side === 1 || !Object.keys(form).length);
-  $('teamOvr').textContent = teamOvr(t);
-  const mineFull = full(teams[0]), ready = mineFull && full(teams[1]);
-  const rm = readyMatch();
-  $('p1').className = mineFull ? 'done' : 'now';
-  $('p2').className = store.warm ? 'done' : mineFull ? 'now' : '';
-  $('p3').className = store.done.length ? 'done' : store.warm ? 'now' : '';
-  $('liveBanner').style.display = inc || rm ? 'flex' : 'none';
-  if (inc) $('liveText').textContent = `${inc.name} has challenged you. ${mineFull ? 'Your XI is ready.' : 'Pick your XI, then play.'}`;
-  else if (rm) $('liveText').textContent = rm.started ? `Your match against ${rm.opp} is in play.` : rm.host ? `${rm.opp} has accepted your challenge. The match is ready.` : `Your match against ${rm.opp} is ready.`;
-  $('liveBtn').textContent = inc ? 'Play ' + inc.name : 'Open match';
-  const lg = store.league && !store.league.over ? nextFixture(store.league) : null;
-  $('kickBtn').textContent = !store.warm ? 'Play warm-up match' : inc ? 'Play ' + inc.name : rm ? 'Play ' + rm.opp : lg ? 'League: v ' + lg.oppTeam.name : 'Start a league season';
-  $('path').classList.toggle('hidden', store.warm);
-  $('warmBtn').textContent = 'Play a warm-up';
-  $('kickBtn').disabled = store.warm ? !mineFull : !ready;
-  $('warmBtn').classList.toggle('hidden', !store.warm);
-  $('skipWarm').classList.toggle('hidden', store.warm);
-  $('warmBtn').disabled = !ready;
-  $('myBtn').textContent = store.my && store.my === encode(teams[0]) ? 'Saved as my team' : 'Save as my team';
-  $('kickMsg').textContent = !mineFull ? 'Tap each shirt to pick your 11.' : ready ? (store.warm ? '' : 'A warm-up against Nuttingham Forest first, or skip straight to a friend.') : 'The warm-up opponent needs 11 players.';
-  if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({ teams, side }));
-}
-/* Average mark for each of your players across the saved match reports */
-function formMap() {
-  const sum = {};
-  for (const r of store.reports) for (const x of r.rows[r.me ? 1 : 0]) { const o = sum[x.i] || (sum[x.i] = [0, 0]); o[0] += x.x; o[1]++; }
-  const out = {}; for (const k in sum) out[k] = sum[k][0] / sum[k][1];
-  return out;
-}
-const mark = x => `<b class="mk ${x >= 7.5 ? 'hi' : x < 6 ? 'lo' : ''}">${x.toFixed(1)}</b>`;
-function reportHTML(names, rows, me) {
-  const order = me === 1 ? [1, 0] : [0, 1];
-  return order.map(s => {
-    const avg = rows[s].reduce((a, x) => a + x.x, 0) / (rows[s].length || 1);
-    return `<div class="rteam"><h3>${esc(names[s])}${me === s ? ' (you)' : ''}<span>Team average ${avg.toFixed(1)}</span></h3><ul>` + rows[s].map(x => {
-      const bits = [x.s ? `on for ${x.m} min` : x.m < 85 ? `off after ${x.m} min` : '', x.g ? x.g + (x.g > 1 ? ' goals' : ' goal') : '', x.a ? x.a + (x.a > 1 ? ' assists' : ' assist') : ''].filter(Boolean).join(' · ');
-      return `<li><small>${x.r}</small><span>${esc(P[x.i].short)}${bits ? `<em>${bits}</em>` : ''}</span>${mark(x.x)}</li>`;
-    }).join('') + '</ul></div>';
-  }).join('');
-}
-function renderReports() {
-  const agg = {};
-  for (const r of store.reports) for (const x of r.rows[r.me ? 1 : 0]) { const o = agg[x.i] || (agg[x.i] = { n: 0, s: 0, g: 0, a: 0 }); o.n++; o.s += x.x; o.g += x.g; o.a += x.a; }
-  const ids = Object.keys(agg).sort((p, q) => agg[q].s / agg[q].n - agg[p].s / agg[p].n);
-  $('squadForm').innerHTML = !ids.length ? '' : '<div class="tblwrap"><table class="tbl"><thead><tr><th class="l">Player</th><th>Apps</th><th>Goals</th><th>Assists</th><th>Avg</th></tr></thead><tbody>' +
-    ids.map(k => `<tr><td class="l">${esc(P[k].name)}</td><td>${agg[k].n}</td><td>${agg[k].g}</td><td>${agg[k].a}</td><td>${mark(agg[k].s / agg[k].n)}</td></tr>`).join('') + '</tbody></table></div>';
-  $('reportsEmpty').classList.toggle('hidden', store.reports.length > 0);
-  $('reportList').innerHTML = store.reports.map((r, i) => {
-    const me = r.me ? 1 : 0, a = r.sc[me], b = r.sc[1 - me];
-    return `<details ${i === 0 ? 'open' : ''}><summary><b>${esc(r.n[0])} ${r.sc[0]}-${r.sc[1]} ${esc(r.n[1])}</b><small>${r.warm ? 'Warm-up · ' : r.lg ? 'League · ' : ''}${a > b ? 'Won' : a < b ? 'Lost' : 'Drew'} · ${new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small></summary>${reportHTML(r.n, r.rows, me)}</details>`;
-  }).join('');
-}
-function renderSaved() {
-  $('savedEmpty').classList.toggle('hidden', store.teams.length > 0);
-  $('savedList').innerHTML = store.teams.map((c, i) => {
-    const t = decode(c); if (!t) return '';
-    return `<li><div><b>${esc(t.name)}</b><small>${t.f} · rating ${teamOvr(t)}</small></div>
-      <button class="btn mini" data-act="mine" data-i="${i}">Use as mine</button>
-            <button class="btn mini" data-act="del" data-i="${i}" aria-label="Delete ${esc(t.name)}">Delete</button></li>`;
-  }).join('');
-}
-function flash(id, text) { $(id).textContent = text; setTimeout(() => { if ($(id).textContent === text) $(id).textContent = ''; }, 3500); }
-
-$('formation').innerHTML = FKEYS.map(k => `<option>${k}</option>`).join('');
-$('tab0').onclick = () => { side = 0; renderBuild(); };
-$('tab1').onclick = () => { side = 1; renderBuild(); };
-$('teamName').oninput = e => { teams[side].name = e.target.value.slice(0, 24); renderBuild(); };
-$('teamName').onchange = () => { const n = teams[0].name.trim(); if (side === 0 && n) { store.name = n; persist(); } };
-
-/* ---------- First visit: explain the game and ask for a team name ---------- */
-const introOpen = () => !$('intro').classList.contains('hidden');
-function closeIntro() { $('intro').classList.add('hidden'); }
-$('introName').oninput = e => { $('introGo').disabled = e.target.value.trim().length < 2; };
-$('introForm').onsubmit = e => {
-  e.preventDefault();
-  const n = $('introName').value.trim().slice(0, 24);
-  if (n.length < 2) return;
-  teams[0].name = n; store.name = n; persist(); side = 0;
-  closeIntro(); renderBuild(); window.scrollTo({ top: 0 });
-};
-$('formation').onchange = e => { reshape(teams[side], e.target.value); renderBuild(); };
-$('autoBtn').onclick = () => { fillTeam(teams[side], false); renderBuild(); };
-$('randBtn').onclick = () => { fillTeam(teams[side], true); renderBuild(); };
-$('fillBtn').onclick = () => {
-  const t = teams[0];
-  F[t.f].forEach(([role], i) => { if (t.xi[i] == null) { const c = P.filter(p => p.pos.includes(role) && !used(t, p.id)).sort((a, b) => b.ovr - a.ovr)[0]; if (c) t.xi[i] = c.id; } });
-  ['GK', 'CB', 'CM', 'RW', 'ST'].forEach((role, i) => { if (t.bench[i] == null) { const c = P.filter(p => p.pos[0] === role && !used(t, p.id)).sort((a, b) => b.ovr - a.ovr)[0]; if (c) t.bench[i] = c.id; } });
-  renderBuild();
-};
-$('clearBtn').onclick = () => { const t = teams[side]; t.xi.fill(null); t.bench.fill(null); renderBuild(); };
-$('saveBtn').onclick = () => {
-  const t = teams[side];
-  if (!full(t)) return flash('shareMsg', 'Pick all 11 players before saving.');
-  const code = encode(t);
-  store.teams = [code, ...store.teams.filter(c => c !== code && (decode(c) || {}).name !== t.name)].slice(0, 30);
-  persist(); renderSaved(); flash('shareMsg', 'Saved "' + t.name + '".');
-};
-$('myBtn').onclick = () => {
-  if (!full(teams[0])) return friendState('Pick all 11 players in your team first.');
-  store.my = encode(teams[0]); persist(); renderBuild();
-  flash('friendMsg', '"' + teams[0].name + '" is saved as your team. It loads whenever you open the app.');
-};
-$('savedList').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const i = +b.dataset.i, t = decode(store.teams[i]);
-  if (b.dataset.act === 'del') { store.teams.splice(i, 1); persist(); renderSaved(); return; }
-  if (!t) return;
-  side = b.dataset.act === 'mine' ? 0 : 1; teams[side] = t; renderBuild();
-  window.scrollTo({ top: 0 });
-};
-
-/* ---------- Player picker ---------- */
-let pk = null;
-function openPicker(kind, i) {
-  const t = teams[side], role = kind === 'xi' ? F[t.f][i][0] : null;
-  pk = { kind, i, role, chip: kind === 'xi' ? 'Fit' : 'All' };
-  $('pickTitle').textContent = kind === 'xi' ? 'Pick a ' + role : 'Pick a substitute';
-  $('pickSearch').value = '';
-  $('pickRemove').classList.toggle('hidden', t[kind][i] == null);
-  $('pickSheet').classList.remove('hidden');
-  renderPicker();
-}
-function renderPicker() {
-  const t = teams[side], q = $('pickSearch').value.trim().toLowerCase();
-  const chips = (pk.kind === 'xi' ? ['Fit'] : []).concat(['All', 'GK', 'DEF', 'MID', 'ATT']);
-  $('pickChips').innerHTML = chips.map(c => `<button class="chip ${c === pk.chip ? 'on' : ''}" data-c="${c}">${c === 'Fit' ? 'Natural ' + pk.role + 's' : c}</button>`).join('');
-  let list = P.filter(p => {
-    if (q) return (p.name + ' ' + p.club).toLowerCase().includes(q);
-    if (pk.chip === 'Fit') return p.pos.includes(pk.role);
-    return pk.chip === 'All' || GROUP[p.pos[0]] === pk.chip;
-  });
-  const val = p => p.ovr * (pk.role ? fit(p, pk.role) : 1);
-  list.sort((a, b) => val(b) - val(a));
-  $('pickList').innerHTML = list.map(p => {
-    const taken = used(t, p.id) && t[pk.kind][pk.i] !== p.id;
-    const f = pk.role ? fit(p, pk.role) : 1;
-    const tag = !pk.role ? '' : f === 1 ? '<span class="fit ok">Natural</span>' : f > .9 ? '<span class="fit">Can play</span>' : '<span class="fit">Out of position</span>';
-    return `<li><button data-id="${p.id}" ${taken ? 'disabled' : ''}><span class="ov">${Math.round(val(p))}</span>
-      <span><b>${esc(p.name)}</b><small>${p.pos.join(' / ')} · ${esc(p.club)}${taken ? ' · already in this squad' : ''}</small></span>${tag}</button></li>`;
-  }).join('') || '<li><p style="color:var(--dim);padding:12px 2px">No players match. They must have played in the Premier League.</p></li>';
-}
-function closePicker() { $('pickSheet').classList.add('hidden'); pk = null; }
-$('pitch').onclick = $('bench').onclick = e => { const b = e.target.closest('.slot'); if (b) openPicker(b.dataset.kind, +b.dataset.i); };
-$('pickSearch').oninput = renderPicker;
-$('pickChips').onclick = e => { const b = e.target.closest('.chip'); if (b) { pk.chip = b.dataset.c; $('pickSearch').value = ''; renderPicker(); } };
-$('pickList').onclick = e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return;
-  teams[side][pk.kind][pk.i] = +b.dataset.id; closePicker(); renderBuild();
-};
-$('pickRemove').onclick = () => { teams[side][pk.kind][pk.i] = null; closePicker(); renderBuild(); };
-$('pickClose').onclick = closePicker;
-$('pickSheet').onclick = e => { if (e.target === $('pickSheet')) closePicker(); };
+function loadLocal() { try { store = cleanStore(JSON.parse(localStorage.getItem(LS))); } catch (e) { store = cleanStore(null); } }
+function persist() { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) {} }
+/* Your squad is saved every time it changes */
+function saveSquad() { store.my = encode(squad); if (squad.name.trim()) store.name = squad.name.trim(); persist(); }
 
 /* ---------- Match engine: the same seed and the same subs always give the same match ---------- */
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1044,14 +927,15 @@ function ticksFor(seed) {
   return t;
 }
 function eff(sl, min) {
+  if (sl.red) return 0;
   const stam = 1 - Math.max(0, min - sl.on - 55) * 0.0018;
-  return sl.p.ovr * fit(sl.p, sl.role) * stam;
+  return sl.p.ovr * fit(sl.p, sl.role) * stam * sl.fm * sl.cm;
 }
 function strengths(S, min) {
   const line = (W, ref) => {
     let s = 0, w = 0;
-    for (const sl of S.slots) { s += eff(sl, min) * W[sl.role]; w += W[sl.role]; }
-    return s / w * Math.pow(w / ref, 0.12);
+    for (const sl of S.slots) { if (sl.red) continue; s += eff(sl, min) * W[sl.role]; w += W[sl.role]; }
+    return s / w * Math.pow(w / ref, 0.12) * Math.pow(.95, S.reds);
   };
   return { def: line(DEFW, 5), mid: line(MIDW, 4.5), att: line(ATTW, 4), gk: eff(S.slots[0], min) };
 }
@@ -1068,7 +952,7 @@ function chance(M, a, S, tk) {
     const tkr = A.slots.reduce((b, sl) => SHOOTW[sl.role] * eff(sl, tk.min) > SHOOTW[b.role] * eff(b, tk.min) ? sl : b).p, k = D.slots[0].p;
     M.shots[a]++; M.onT[a]++; credit(M, tkr, 'sot');
     if (rnd() < .78) {
-      M.score[a]++; M.ev = a ? -2 : 2; M.goals[a].push(tkr.short + ' ' + tk.label + ' pen'); credit(M, tkr, 'g');
+      M.score[a]++; M.ev = a ? -2 : 2; M.goals[a].push(tkr.short + ' ' + tk.label + ' pen'); M.gid[a].push(tkr.id); credit(M, tkr, 'g');
       say(M, 'goal', a, tk.label, `PENALTY to ${A.name}. ${tkr.short} sends ${k.short} the wrong way. ${M.score[0]}-${M.score[1]}.`);
     } else {
       M.ev = a ? -1 : 1; credit(M, k, 'sv'); credit(M, k, 'sv');
@@ -1083,7 +967,7 @@ function chance(M, a, S, tk) {
   const pG = Math.min(.38, Math.max(.03, 0.108 * Math.pow(eff(sh, tk.min) / S[d].def, 2) * Math.pow(S[a].att / S[d].gk, 1.5)));
   const r = rnd();
   if (r < pG) {
-    M.score[a]++; M.ev = a ? -2 : 2; M.onT[a]++; M.goals[a].push(n + ' ' + tk.label); credit(M, sh.p, 'g'); credit(M, sh.p, 'sot');
+    M.score[a]++; M.ev = a ? -2 : 2; M.onT[a]++; M.goals[a].push(n + ' ' + tk.label); M.gid[a].push(sh.p.id); credit(M, sh.p, 'g'); credit(M, sh.p, 'sot');
     let as = null;
     if (rnd() < .72) { as = wpick(A.slots.filter(x => x !== sh), sl => ASSISTW[sl.role] * Math.pow(eff(sl, tk.min) / 85, 3)); credit(M, as.p, 'a'); }
     const how = as ? pick([`${as.p.short} slides it through and ${n} finishes low into the corner.`, `${n} heads in from a ${as.p.short} cross.`,
@@ -1094,7 +978,7 @@ function chance(M, a, S, tk) {
     say(M, 'goal', a, tk.label, `GOAL for ${A.name}. ${how} ${M.score[0]}-${M.score[1]}.`);
     return;
   }
-  const dfs = D.slots.filter(x => DEFW[x.role] >= .7), dfP = (dfs.length ? pick(dfs) : D.slots[1]).p, df = dfP.short;
+  const dfs = D.slots.filter(x => DEFW[x.role] >= .7 && !x.red), dfP = (dfs.length ? pick(dfs) : D.slots.find(x => !x.red && x.role !== 'GK') || D.slots[0]).p, df = dfP.short;
   const q = (r - pG) / (1 - pG);
   if (q < .36) { M.onT[a]++; credit(M, sh.p, 'sot'); credit(M, D.slots[0].p, 'sv'); say(M, 'chance', a, tk.label, pick([`${n} shoots and ${keeper} gets down well to save.`, `Big save. ${keeper} tips ${n}'s effort over the bar.`, `${n} goes for the near post but ${keeper} holds on.`])); }
   else if (q < .66) credit(M, sh.p, 'miss'), say(M, 'chance', a, tk.label, pick([`${n} drags it wide of the post.`, `${n} blazes over from the edge of the box.`, `${n} gets his head to it but cannot keep it down.`]));
@@ -1107,10 +991,10 @@ function doSub(M, s, slotIdx, benchIdx) {
   S.bench.splice(benchIdx, 1); S.subs++;
   S.used.push({ p: sl.p, role: sl.role, on: sl.on, off: M.min });
   say(M, 'sub', s, M.clock, `Substitution for ${S.name}. ${on.short} on for ${sl.p.short}.`);
-  S.slots[slotIdx] = { role: sl.role, p: on, on: M.min };
+  S.slots[slotIdx] = { role: sl.role, p: on, on: M.min, fm: 1 + formF(M.form[s][on.id]) * FORMSTEP, cm: 1 };
 }
 function applySub(M, sb) {
-  const S = M.sides[sb.s]; if (!S || S.subs >= MAXSUBS || !S.slots[sb.out]) return;
+  const S = M.sides[sb.s]; if (!S || S.subs >= MAXSUBS || !S.slots[sb.out] || S.slots[sb.out].red) return;
   const bi = S.bench.findIndex(p => p.id === sb.in);
   if (bi >= 0) doSub(M, sb.s, sb.out, bi);
 }
@@ -1119,7 +1003,7 @@ function autoSubs(M, s) {
   for (let n = 0; n < 3 && S.subs < MAXSUBS; n++) {
     let best = null;
     S.bench.forEach((p, bi) => S.slots.forEach((sl, si) => {
-      const f = fit(p, sl.role); if (f < .94) return;
+      const f = fit(p, sl.role); if (f < .94 || sl.red) return;
       const gain = p.ovr * f - eff(sl, M.min) + (M.min - sl.on > 60 ? 3 : 0);
       if (gain > 0 && (!best || gain > best.gain)) best = { gain, bi, si };
     }));
@@ -1146,10 +1030,16 @@ function stepTick(M, tk, auto) {
     const pa = Math.pow(S[0].mid, 3) * Math.pow(S[0].att, 2) / Math.pow(S[1].def, 2);
     const pb = Math.pow(S[1].mid, 3) * Math.pow(S[1].att, 2) / Math.pow(S[0].def, 2);
     chance(M, rnd() < pa / (pa + pb) ? 0 : 1, S, tk);
-  } else if (rnd() < 0.03) {
-    const s = rnd() < .5 ? 0 : 1, sl = wpick(M.sides[s].slots, x => DEFW[x.role] + .2);
-    credit(M, sl.p, 'yc');
-    say(M, 'info', s, tk.label, pick([`Yellow card for ${sl.p.short} after a late tackle.`, `${sl.p.short} goes into the book for pulling a shirt.`]));
+  } else if (rnd() < 0.035) {
+    const s = rnd() < .5 ? 0 : 1, T = M.sides[s], sl = wpick(T.slots, x => x.red || x.role === 'GK' ? 0 : DEFW[x.role] + .2);
+    const second = (M.stat[sl.p.id] || {}).yc > 0, straight = !second && rnd() < .06;
+    if ((second || straight) && T.reds < 2) {
+      sl.red = true; T.reds++; credit(M, sl.p, 'rc'); M.ev = s ? -3 : 3;
+      say(M, 'red', s, tk.label, second ? `RED CARD. ${sl.p.short} picks up a second yellow. ${T.name} are down to ${11 - T.reds}.` : `STRAIGHT RED. ${sl.p.short} goes in two-footed and is sent off. ${T.name} are down to ${11 - T.reds}.`);
+    } else if (!second) {
+      credit(M, sl.p, 'yc');
+      say(M, 'info', s, tk.label, pick([`Yellow card for ${sl.p.short} after a late tackle.`, `${sl.p.short} goes into the book for pulling a shirt.`]));
+    }
   }
   M.tl.push(M.ev);
 }
@@ -1163,22 +1053,27 @@ function rate(M) {
       const st = M.stat[r.p.id] || {}, mins = Math.max(1, r.off - r.on), share = Math.min(1, mins / 90), grp = GROUP[r.role];
       const noise = mulberry((M.seed ^ Math.imul(r.p.id + 1, 2654435761)) | 0)() - .5;
       let x = 6 + ((r.p.ovr * fit(r.p, r.role) - 86) / 14 + noise + res * .35) * share;
-      x += (st.g || 0) * 1.1 + (st.a || 0) * .7 + (st.sot || 0) * .12 - (st.miss || 0) * .08 + (st.sv || 0) * .28 + (st.blk || 0) * .22 - (st.yc || 0) * .3;
+      x += (st.g || 0) * 1.1 + (st.a || 0) * .7 + (st.sot || 0) * .12 - (st.miss || 0) * .08 + (st.sv || 0) * .28 + (st.blk || 0) * .22 - (st.yc || 0) * .3 - (st.rc || 0) * 2;
       if (grp === 'GK' || grp === 'DEF') x += (con === 0 ? .9 : .2 - .3 * Math.min(con, 4)) * share;
       else if (r.role === 'DM' || r.role === 'CM') x += (con === 0 ? .4 : -.1 * Math.min(con, 4)) * share;
       else if (sc === 0) x -= .4 * share;
       x = Math.round(Math.max(3, Math.min(10, x)) * 10) / 10;
       if (x + res * .01 > top) { top = x + res * .01; M.motm = r.p.name; }
-      return { i: r.p.id, r: r.role, x, g: st.g || 0, a: st.a || 0, m: mins, s: r.on > 0 ? 1 : 0 };
+      return { i: r.p.id, r: r.role, x, g: st.g || 0, a: st.a || 0, m: mins, s: r.on > 0 ? 1 : 0, rc: st.rc ? 1 : 0 };
     });
   });
 }
-/* Replays the match from kick off up to tick `upto`. def = {seed, ticks, teams, subs:[{t,s,out,in}], auto:[sides]} */
+/* Replays the match from kick off up to tick `upto`.
+   def = {seed, ticks, teams, form:[{id:[marks]},{…}], subs:[{t,s,out,in}], tactics:[{t,s,m}], auto:[sides run by the computer]} */
 function simulate(def, upto) {
   const n = Math.min(upto, def.ticks.length);
-  const M = { clock: "0'", min: 0, score: [0, 0], shots: [0, 0], onT: [0, 0], poss: [0, 0], goals: [[], []], feed: [], stat: {}, done: false, autoDone: false, ment: [0, 0], tl: [],
-    sides: def.teams.map(t => ({ name: t.name || 'Unnamed', slots: F[t.f].map(([role], i) => ({ role, p: P[t.xi[i]], on: 0 })),
-      bench: t.bench.filter(x => x != null).map(id => P[id]), subs: 0, used: [] })) };
+  const form = [(def.form && def.form[0]) || {}, (def.form && def.form[1]) || {}];
+  const M = { clock: "0'", min: 0, score: [0, 0], shots: [0, 0], onT: [0, 0], poss: [0, 0], goals: [[], []], gid: [[], []], feed: [], stat: {}, done: false, autoDone: false, ment: [0, 0], tl: [], form,
+    sides: def.teams.map((t, s) => {
+      const chem = chemOf(t).by;
+      return { name: t.name || 'Unnamed', reds: 0, subs: 0, used: [], bench: t.bench.filter(x => x != null).map(id => P[id]),
+        slots: F[t.f].map(([role], i) => { const p = P[t.xi[i]]; return { role, p, on: 0, fm: 1 + formF(form[s][p.id]) * FORMSTEP, cm: 1 + (chem[p.id] || 0) * CHEMSTEP }; }) };
+    }) };
   M.seed = def.seed;
   say(M, 'info', -1, "0'", `Kick off. ${M.sides[0].name} (${def.teams[0].f}) against ${M.sides[1].name} (${def.teams[1].f}).`);
   try {
@@ -1194,7 +1089,7 @@ function simulate(def, upto) {
   return M;
 }
 
-/* ---------- Live friend matches: one shared match on the server, the same on both phones ---------- */
+/* ---------- Talking to the server ---------- */
 const SB_URL = 'https://klgaxxuwiyurosrawplr.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtsZ2F4eHV3aXl1cm9zcmF3cGxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEzOTkxNDMsImV4cCI6MjEwNjk3NTE0M30.SSsYsC2ooAUudaZVrjB6fof8YBfhEPIrRU7T4KQO2sg';
 const APP_URL = location.origin + location.pathname;
@@ -1213,7 +1108,7 @@ function unpackTeam(s, name) {
   const t = { name: String(name || 'Friend XI').slice(0, 24), f, xi: ids.slice(0, 11), bench: ids.slice(11) };
   return full(t) ? t : null;
 }
-/* Each phone has its own secret id, so only the two players can change their match */
+/* Each phone has its own secret id, so only the players involved can change a match or a league */
 const pid = (() => {
   try {
     let v = localStorage.getItem('lin.pid');
@@ -1226,6 +1121,186 @@ async function api(fn, args) {
   if (!r.ok) throw new Error('network');
   return r.json();
 }
+const NET = 'Could not reach the server. Check your connection and try again.';
+const rseed = () => Math.floor(Math.random() * 2147483647);
+const clubName = () => (squad.name || 'My XI').trim().slice(0, 24) || 'My XI';
+function flash(id, text) { $(id).textContent = text; setTimeout(() => { if ($(id).textContent === text) $(id).textContent = ''; }, 4500); }
+async function copyText(text, msgId, okMsg) {
+  try { await navigator.clipboard.writeText(text); flash(msgId, okMsg); } catch (e) { $(msgId).textContent = text; }
+}
+/* Share through the phone's share sheet where there is one, so the message shows the logo card; otherwise copy the link */
+async function share(text, url, msgId) {
+  try { if (navigator.share) { await navigator.share({ title: BRAND, text, url }); return; } }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+  copyText(text + ' ' + url, msgId, 'Link copied. Paste it into a message.');
+}
+
+/* ---------- Team screen ---------- */
+/* Which form applies right now: the league you have open, or your one-off matches */
+function formCtx() {
+  if (lg && lg.status === 'live' && lg.me >= 0) return { map: lg.members[lg.me].hist || {}, label: `Form shown is from ${lg.name}.` };
+  return { map: store.hist, label: 'Form shown is from your one-off matches.' };
+}
+function renderRecord() {
+  $('recW').textContent = store.rec.w; $('recD').textContent = store.rec.d; $('recL').textContent = store.rec.l;
+  $('formRow').innerHTML = (store.form.length ? '<span>Form</span>' + store.form.slice(-5).map(x => `<i class="fc ${x}">${x}</i>`).join('') : '') +
+    (store.titles ? `<span>· ${store.titles} title${store.titles > 1 ? 's' : ''}</span>` : '');
+}
+function slotHTML(kind, i, id, role, x, y, fmap, chem) {
+  const p = id == null ? null : P[id], f = p ? formF(fmap[p.id]) : 0, ch = p && kind === 'xi' ? chem[p.id] || 0 : 0;
+  const off = p && kind === 'xi' && fit(p, role) < 1;
+  const pos = kind === 'xi' ? `style="left:${x}%;top:${y}%;--c:var(--home)"` : 'style="--c:var(--home)"';
+  const label = p ? `${p.name}, rated ${p.ovr}, costs £${price(p)}m` + (kind === 'xi' ? ', playing ' + role : ', on the bench') : 'Empty ' + (kind === 'xi' ? role + ' position' : 'bench place') + ', tap to pick';
+  return `<button class="slot ${p ? '' : 'empty'} ${off ? 'off' : ''} ${ch ? 'chem' : ''}" data-kind="${kind}" data-i="${i}" ${pos} aria-label="${esc(label)}">
+    <div class="disc">${p ? Math.round(p.ovr * (kind === 'xi' ? fit(p, role) : 1)) : (kind === 'xi' ? role : '+')}</div><span>${p ? esc(p.short) : ''}${formTag(f)}</span></button>`;
+}
+function renderBuild() {
+  const t = squad, ctx = formCtx(), chem = chemOf(t), c = cost(t), v = squadOK();
+  if (document.activeElement !== $('teamName')) $('teamName').value = t.name;
+  $('formation').value = t.f;
+  $('pitch').innerHTML = '<div class="box t"></div><div class="box b"></div>' +
+    F[t.f].map(([role, x, y], i) => slotHTML('xi', i, t.xi[i], role, x, y, ctx.map, chem.by)).join('');
+  $('bench').innerHTML = t.bench.map((id, i) => slotHTML('bench', i, id, null, 0, 0, ctx.map, {})).join('');
+  $('teamOvr').textContent = full(t) ? teamOvr(t) : '–';
+  $('budgetText').textContent = `£${c}m of £${BUDGET}m spent` + (c > BUDGET ? ` · £${c - BUDGET}m over` : ` · £${BUDGET - c}m left`);
+  $('budgetFill').style.width = Math.min(100, c / BUDGET * 100) + '%';
+  $('budget').classList.toggle('over', c > BUDGET);
+  $('chemLine').textContent = chem.clubs.length ? 'Chemistry: ' + chem.clubs.join(', ') : 'No chemistry yet. Three starters from one club boost each other.';
+  $('formNote').textContent = Object.keys(ctx.map).length ? ctx.label + ' ▲ in form, ▼ out of form.' : '';
+  /* what to do next */
+  const rm = readyMatch(), fx = lg && lg.status === 'live' ? myFixture(lg) : null, got = t.xi.filter(x => x != null).length;
+  $('p1').className = v.ok ? 'done' : 'now';
+  $('p2').className = store.warm ? 'done' : v.ok ? 'now' : '';
+  $('p3').className = store.done.length ? 'done' : store.warm ? 'now' : '';
+  $('path').classList.toggle('hidden', store.warm);
+  $('liveBanner').style.display = inc || rm ? 'flex' : 'none';
+  if (inc) $('liveText').textContent = inc.kind === 'l' ? `You are invited to the league ${inc.name}. ${v.ok ? 'Your squad is ready.' : 'Build your squad, then join.'}` : `${inc.name} has challenged you. ${v.ok ? 'Your squad is ready.' : 'Build your squad, then play.'}`;
+  else if (rm) $('liveText').textContent = rm.started ? `Your match against ${rm.opp} is in play.` : rm.host ? `${rm.opp} has accepted your challenge. The match is ready.` : `Your match against ${rm.opp} is ready.`;
+  $('liveBtn').textContent = inc ? (inc.kind === 'l' ? 'Join' : 'Play') : 'Open match';
+  $('kickBtn').textContent = !store.warm ? 'Play warm-up match' : inc ? (inc.kind === 'l' ? 'Join ' + inc.name : 'Play ' + inc.name) : rm ? 'Play ' + rm.opp
+    : fx ? 'League: v ' + lg.members[fx.h === lg.me ? fx.a : fx.h].name : lg && lg.status === 'open' ? 'Go to your league' : 'Start a league';
+  $('kickBtn').disabled = !v.ok && !(store.warm && !inc && !rm && !fx);
+  $('warmBtn').classList.toggle('hidden', !store.warm);
+  $('warmBtn').disabled = !v.ok;
+  $('skipWarm').classList.toggle('hidden', store.warm);
+  $('kickMsg').textContent = !full(t) ? `${got} of 11 picked. Tap a shirt, or use Fill the gaps.` : !v.ok ? v.msg : store.warm ? '' : 'A warm-up against Nuttingham Forest first, or skip it.';
+}
+function changed() { saveSquad(); renderBuild(); }
+const mark = x => `<b class="mk ${x >= 7.5 ? 'hi' : x < 6 ? 'lo' : ''}">${x.toFixed(1)}</b>`;
+function reportHTML(names, rows, me) {
+  const order = me === 1 ? [1, 0] : [0, 1];
+  return order.map(s => {
+    const avg = rows[s].reduce((a, x) => a + x.x, 0) / (rows[s].length || 1);
+    return `<div class="rteam"><h3>${esc(names[s])}${me === s ? ' (you)' : ''}<span>Team average ${avg.toFixed(1)}</span></h3><ul>` + rows[s].map(x => {
+      const bits = [x.rc ? 'sent off' : '', x.s ? `on for ${x.m} min` : x.m < 85 ? `off after ${x.m} min` : '', x.g ? x.g + (x.g > 1 ? ' goals' : ' goal') : '', x.a ? x.a + (x.a > 1 ? ' assists' : ' assist') : ''].filter(Boolean).join(' · ');
+      return `<li><small>${x.r}</small><span>${esc(P[x.i].short)}${bits ? `<em>${bits}</em>` : ''}</span>${mark(x.x)}</li>`;
+    }).join('') + '</ul></div>';
+  }).join('');
+}
+function renderReports() {
+  const agg = {};
+  for (const r of store.reports) for (const x of r.rows[r.me ? 1 : 0]) { const o = agg[x.i] || (agg[x.i] = { n: 0, s: 0, g: 0, a: 0 }); o.n++; o.s += x.x; o.g += x.g; o.a += x.a; }
+  const ids = Object.keys(agg).sort((p, q) => agg[q].s / agg[q].n - agg[p].s / agg[p].n);
+  $('squadForm').innerHTML = !ids.length ? '' : '<div class="tblwrap"><table class="tbl"><thead><tr><th class="l">Player</th><th>Apps</th><th>Goals</th><th>Assists</th><th>Avg</th></tr></thead><tbody>' +
+    ids.map(k => `<tr><td class="l">${esc(P[k].name)}</td><td>${agg[k].n}</td><td>${agg[k].g}</td><td>${agg[k].a}</td><td>${mark(agg[k].s / agg[k].n)}</td></tr>`).join('') + '</tbody></table></div>';
+  $('reportsEmpty').classList.toggle('hidden', store.reports.length > 0);
+  $('reportList').innerHTML = store.reports.map((r, i) => {
+    const me = r.me ? 1 : 0, a = r.sc[me], b = r.sc[1 - me];
+    return `<details ${i === 0 ? 'open' : ''}><summary><b>${esc(r.n[0])} ${r.sc[0]}-${r.sc[1]} ${esc(r.n[1])}</b><small>${r.warm ? 'Warm-up · ' : r.lg ? 'League · ' : ''}${a > b ? 'Won' : a < b ? 'Lost' : 'Drew'} · ${new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small></summary>${reportHTML(r.n, r.rows, me)}</details>`;
+  }).join('');
+}
+function renderSaved() {
+  $('savedEmpty').classList.toggle('hidden', store.teams.length > 0);
+  $('savedList').innerHTML = store.teams.map((c, i) => {
+    const t = decode(c); if (!t) return '';
+    return `<li><div><b>${esc(t.name)}</b><small>${t.f} · rating ${full(t) ? teamOvr(t) : '–'} · £${cost(t)}m</small></div>
+      <button class="btn mini" data-act="use" data-i="${i}">Use this squad</button>
+      <button class="btn mini" data-act="del" data-i="${i}" aria-label="Delete ${esc(t.name)}">Delete</button></li>`;
+  }).join('');
+}
+$('formation').innerHTML = FKEYS.map(k => `<option>${k}</option>`).join('');
+$('teamName').oninput = e => { squad.name = e.target.value.slice(0, 24); changed(); };
+$('formation').onchange = e => { reshape(squad, e.target.value); changed(); };
+$('autoBtn').onclick = () => { bestBudget(squad); changed(); };
+$('randBtn').onclick = () => {
+  let t = null;
+  for (let n = 0; n < 30 && !(t && cost(t) <= BUDGET); n++) t = genTeam(squad.name, rseed(), 84, 90 - Math.floor(n / 8));
+  squad.f = t.f; squad.xi = t.xi; squad.bench = t.bench; changed();
+};
+$('fillBtn').onclick = () => { fillGaps(squad); changed(); };
+$('clearBtn').onclick = () => { squad.xi.fill(null); squad.bench.fill(null); changed(); };
+$('saveBtn').onclick = () => {
+  if (!full(squad)) return flash('shareMsg', 'Pick all 11 players before saving.');
+  const code = encode(squad);
+  store.teams = [code, ...store.teams.filter(c => c !== code && (decode(c) || {}).name !== squad.name)].slice(0, 30);
+  persist(); renderSaved(); flash('shareMsg', 'Saved a copy of "' + squad.name + '".');
+};
+$('savedList').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, t = decode(store.teams[i]);
+  if (b.dataset.act === 'del') { store.teams.splice(i, 1); persist(); renderSaved(); return; }
+  if (!t) return;
+  squad = t; changed(); setTab('squad');
+};
+
+/* ---------- First visit: explain the game and ask for a team name ---------- */
+const introOpen = () => !$('intro').classList.contains('hidden');
+function closeIntro() { $('intro').classList.add('hidden'); }
+$('introName').oninput = e => { $('introGo').disabled = e.target.value.trim().length < 2; };
+$('introForm').onsubmit = e => {
+  e.preventDefault();
+  const n = $('introName').value.trim().slice(0, 24);
+  if (n.length < 2) return;
+  squad.name = n; saveSquad();
+  closeIntro(); renderBuild(); window.scrollTo({ top: 0 });
+};
+
+/* ---------- Player picker ---------- */
+let pk = null;
+function openPicker(kind, i) {
+  const role = kind === 'xi' ? F[squad.f][i][0] : null;
+  pk = { kind, i, role, chip: kind === 'xi' ? 'Fit' : 'All', sort: 'best' };
+  $('pickTitle').textContent = kind === 'xi' ? 'Pick a ' + role : 'Pick a substitute';
+  $('pickSearch').value = '';
+  $('pickRemove').classList.toggle('hidden', squad[kind][i] == null);
+  $('pickSheet').classList.remove('hidden');
+  renderPicker();
+}
+function renderPicker() {
+  const t = squad, q = $('pickSearch').value.trim().toLowerCase(), curId = t[pk.kind][pk.i];
+  const left = BUDGET - cost(t) + (curId == null ? 0 : price(P[curId]));
+  const chips = (pk.kind === 'xi' ? ['Fit'] : []).concat(['All', 'GK', 'DEF', 'MID', 'ATT', 'Can afford']);
+  $('pickChips').innerHTML = chips.map(c => `<button class="chip ${c === pk.chip ? 'on' : ''}" data-c="${c}">${c === 'Fit' ? 'Natural ' + pk.role + 's' : c}</button>`).join('');
+  $('pickLeft').textContent = `£${left}m to spend on this place`;
+  const list = P.filter(p => {
+    if (q) return (p.name + ' ' + p.club).toLowerCase().includes(q);
+    if (pk.chip === 'Fit') return p.pos.includes(pk.role);
+    if (pk.chip === 'Can afford') return price(p) <= left && (!pk.role || fit(p, pk.role) > .9);
+    return pk.chip === 'All' || GROUP[p.pos[0]] === pk.chip;
+  });
+  const val = p => p.ovr * (pk.role ? fit(p, pk.role) : 1);
+  list.sort((a, b) => val(b) - val(a));
+  $('pickList').innerHTML = list.map(p => {
+    const taken = used(t, p.id) && curId !== p.id, f = pk.role ? fit(p, pk.role) : 1, over = price(p) > left;
+    const tag = !pk.role ? '' : f === 1 ? '' : f > .9 ? '<span class="fit">Can play</span>' : '<span class="fit">Out of position</span>';
+    return `<li><button data-id="${p.id}" ${taken ? 'disabled' : ''}><span class="ov">${Math.round(val(p))}</span>
+      <span><b>${esc(p.name)}</b><small>${p.pos.join(' / ')} · ${esc(p.club)}${taken ? ' · already in your squad' : ''}</small></span>
+      <span class="pr ${over ? 'over' : ''}">£${price(p)}m${tag}</span></button></li>`;
+  }).join('') || '<li><p style="color:var(--dim);padding:12px 2px">No players match. They must have played in the Premier League.</p></li>';
+}
+function closePicker() { $('pickSheet').classList.add('hidden'); pk = null; }
+$('pitch').onclick = $('bench').onclick = e => { const b = e.target.closest('.slot'); if (b) openPicker(b.dataset.kind, +b.dataset.i); };
+$('pickSearch').oninput = renderPicker;
+$('pickChips').onclick = e => { const b = e.target.closest('.chip'); if (b) { pk.chip = b.dataset.c; $('pickSearch').value = ''; renderPicker(); } };
+$('pickList').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  squad[pk.kind][pk.i] = +b.dataset.id; closePicker(); changed();
+};
+$('pickRemove').onclick = () => { squad[pk.kind][pk.i] = null; closePicker(); changed(); };
+$('pickClose').onclick = closePicker;
+$('pickSheet').onclick = e => { if (e.target === $('pickSheet')) closePicker(); };
+
+/* ---------- One-off friend matches: one shared match on the server, the same on both phones ---------- */
 let actQ = Promise.resolve();
 function act(action, data) {
   const id = cur && cur.id; if (!id) return Promise.resolve(null);
@@ -1236,19 +1311,20 @@ function act(action, data) {
 function seenMap() { try { return JSON.parse(localStorage.getItem('lin.seen')) || {}; } catch (e) { return {}; } }
 function setSeen(id, v) { try { const m = seenMap(); m[id] = v; localStorage.setItem('lin.seen', JSON.stringify(m)); } catch (e) {} }
 function friendState(text) { $('friendMsg').textContent = text; }
-async function copyText(text, msgId, okMsg) {
-  try { await navigator.clipboard.writeText(text); flash(msgId, okMsg); } catch (e) { $(msgId).textContent = 'Copy the link from the box.'; }
-}
 const isId = s => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s || '');
-/* A challenge someone sent you, waiting for your team */
+/* An invitation waiting for your squad: a one-off challenge ({kind:'m', id}) or a league ({kind:'l', code}) */
 let inc = null, lobby = [];
 function setInc(v) { inc = v; try { localStorage.setItem('lin.inc', v ? JSON.stringify(v) : ''); } catch (e) {} }
-try { const v = JSON.parse(localStorage.getItem('lin.inc') || 'null'); if (v && isId(v.id)) inc = { id: v.id, name: String(v.name || 'A friend').slice(0, 24) }; } catch (e) {}
-const incoming = () => inc ? { id: inc.id, a: { name: inc.name } } : null;
-const linkFor = id => APP_URL + '#m-' + id;
-/* The newest match of yours with two teams that you have not watched to full time */
+try {
+  const v = JSON.parse(localStorage.getItem('lin.inc') || 'null'), name = String((v && v.name) || 'A friend').slice(0, 30);
+  if (v && v.kind === 'm' && isId(v.id)) inc = { kind: 'm', id: v.id, name };
+  if (v && v.kind === 'l' && /^[A-Z0-9]{6}$/.test(v.code)) inc = { kind: 'l', code: v.code, name };
+} catch (e) {}
+/* The form your squad's players carry into a one-off match */
+const myForm = () => { const o = {}; for (const id of squad.xi.concat(squad.bench)) if (id != null && store.hist[id]) o[id] = store.hist[id]; return o; };
+/* The newest one-off match of yours with two teams that you have not watched to full time */
 function readyMatch() {
-  const m = lobby.find(x => x.joined && !store.done.includes(x.id));
+  const m = lobby.find(x => x.joined && !x.lg && !store.done.includes(x.id));
   return m ? { id: m.id, opp: m.role === 'h' ? m.g_name : m.h_name, host: m.role === 'h', started: m.t > 0 } : null;
 }
 async function refreshLobby() {
@@ -1258,50 +1334,53 @@ async function refreshLobby() {
   } catch (e) {}
 }
 function renderLobby() {
-  $('matchesEmpty').classList.toggle('hidden', lobby.length > 0);
-  $('matchList').innerHTML = lobby.map(m => {
+  const rows = lobby.filter(m => !m.lg);
+  $('matchesEmpty').classList.toggle('hidden', rows.length > 0);
+  $('matchList').innerHTML = rows.map(m => {
     const T = ticksFor(m.seed).length, done = m.t >= T;
     const status = !m.joined ? 'Waiting for your friend to pick a team' : !m.t ? 'Both teams are in. Ready to kick off' : done ? 'Full time' : 'In play';
     return `<li><div><b>${esc(m.h_name)} v ${m.joined ? esc(m.g_name) : '?'}</b><small>${status}</small></div>
-      ${m.joined ? `<button class="btn mini" data-act="open" data-id="${m.id}">${done ? 'View' : 'Play'}</button>` : `<button class="btn mini" data-act="link" data-id="${m.id}">Copy link</button>`}
+      ${m.joined ? `<button class="btn mini" data-act="open" data-id="${m.id}">${done ? 'View' : 'Play'}</button>` : `<button class="btn mini" data-act="link" data-id="${m.id}" data-code="${esc(m.code || '')}">Share</button>`}
       <button class="btn mini" data-act="del" data-id="${m.id}" aria-label="Delete this match">Delete</button></li>`;
   }).join('');
 }
+const matchLink = m => APP_URL + '#m-' + (m.code || m.id);
 async function challenge() {
-  if (!full(teams[0])) return friendState('Pick all 11 players in your team first.');
+  const v = squadOK(); if (!v.ok) return friendState(v.msg);
   friendState('Setting up your challenge…');
   try {
-    const st = await api('lin_create', { p_pid: pid, p_team: packTeam(teams[0]), p_name: (teams[0].name || 'My XI').slice(0, 24), p_seed: Math.floor(Math.random() * 2147483647) });
+    const st = await api('lin_new', { p_pid: pid, p_team: packTeam(squad), p_name: clubName(), p_seed: rseed(), p_form: myForm() });
     if (!st || st.error) return friendState(st && st.error === 'too_many' ? 'You have set up a lot of challenges today. Delete some first.' : 'Could not set up the challenge. Try again.');
-    const link = linkFor(st.id);
-    $('linkOut').value = link; $('linkOut').classList.remove('hidden');
-    friendState('Your challenge link is in the box. Send it to your friend.');
-    copyText(`${teams[0].name || 'My XI'} wants a match at Let It Nut. Pick your XI and play me live: ${link}`, 'friendMsg', 'Challenge link copied. Paste it into a message to your friend. The match appears here once they have picked a team.');
+    $('linkOut').value = matchLink(st); $('linkOut').classList.remove('hidden');
+    friendState('Your challenge is ready. Send the link to your friend. The match appears here once they have picked a team.');
     refreshLobby();
-  } catch (e) { friendState('Could not reach the server. Check your connection and try again.'); }
+    share(`${clubName()} wants a match on ${BRAND}. Build your squad and play me live.`, matchLink(st), 'friendMsg');
+  } catch (e) { friendState(NET); }
 }
-async function openMatch(id) {
+async function openMatch(id, lgRef) {
   try {
     const st = await api('lin_get', { p_id: id, p_pid: pid });
     if (!st || st.error) return friendState('That match no longer exists.');
     if (st.role === 'none' || !st.joined) return friendState('That match is still waiting for a second team.');
-    openLive(st);
-  } catch (e) { friendState('Could not reach the server. Check your connection and try again.'); }
+    openLive(st, lgRef);
+  } catch (e) { flash('kickMsg', NET); friendState(NET); }
 }
-/* Join the challenge you were sent with the team on your pitch, then go to the line-ups */
-async function acceptLive() {
+/* Take up the invitation you were sent, with the squad on your pitch */
+async function acceptInc() {
   if (!inc) return;
-  if (!full(teams[0])) return flash('kickMsg', 'Pick all 11 players first.');
+  const v = squadOK(); if (!v.ok) { setTab('squad'); return flash('kickMsg', v.msg); }
+  if (inc.kind === 'l') return joinLeague(inc.code);
   try {
-    const st = await api('lin_join', { p_id: inc.id, p_pid: pid, p_team: packTeam(teams[0]), p_name: (teams[0].name || 'My XI').slice(0, 24) });
+    const st = await api('lin_accept', { p_id: inc.id, p_pid: pid, p_team: packTeam(squad), p_name: clubName(), p_form: myForm() });
     if (st && st.error) { const why = st.error === 'taken' ? 'Someone else has already taken that challenge.' : st.error === 'own' ? 'That is your own challenge.' : 'That challenge no longer exists.'; setInc(null); renderBuild(); return flash('kickMsg', why); }
     setInc(null); openLive(st); refreshLobby();
-  } catch (e) { flash('kickMsg', 'Could not reach the server. Check your connection and try again.'); }
+  } catch (e) { flash('kickMsg', NET); }
 }
-function openLive(st) {
+function openLive(st, lgRef) {
   const a = unpackTeam(st.h_team, st.h_name), b = unpackTeam(st.g_team, st.g_name);
   if (!a || !b) return friendState('That match could not be loaded.');
-  startMatch('live', { id: st.id, key: st.id, seed: st.seed, a, b, me: st.role === 'g' ? 1 : 0, st });
+  if (!lgRef && typeof st.lg === 'string' && /^[A-Z0-9]{6}:\d+$/.test(st.lg)) lgRef = { code: st.lg.split(':')[0], fi: +st.lg.split(':')[1] };
+  startMatch('live', { id: st.id, seed: st.seed, a, b, me: st.role === 'g' ? 1 : 0, form: [st.h_form || {}, st.g_form || {}], st, lgRef: lgRef || null });
   act('seen'); poll();
 }
 function syncLive(st) {
@@ -1326,9 +1405,10 @@ function poll() {
     try {
       const st = await api('lin_get', { p_id: id, p_pid: pid });
       if (cur && cur.id === id && st && !st.error) {
-        const before = cur.t + '|' + cur.subs.length + '|' + cur.tactics.length + '|' + cur.otherHold + '|' + cur.half2;
+        const sig = () => cur.t + '|' + cur.subs.length + '|' + cur.tactics.length + '|' + cur.otherHold + '|' + cur.half2;
+        const before = sig();
         syncLive(st);
-        if (before !== cur.t + '|' + cur.subs.length + '|' + cur.tactics.length + '|' + cur.otherHold + '|' + cur.half2 && !sub) { renderMatch(); if (cur.running && !cur.busy) loop(); }
+        if (before !== sig() && !sub) { renderMatch(); if (cur.running && !cur.busy) loop(); }
       }
     } catch (e) {}
     poll();
@@ -1358,84 +1438,99 @@ $('linkOut').onclick = e => e.target.select();
 $('matchList').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const id = b.dataset.id;
-  if (b.dataset.act === 'link') { $('linkOut').value = linkFor(id); $('linkOut').classList.remove('hidden'); copyText(linkFor(id), 'friendMsg', 'Link copied.'); }
+  if (b.dataset.act === 'link') share(`${clubName()} wants a match on ${BRAND}. Build your squad and play me live.`, matchLink({ id, code: b.dataset.code }), 'friendMsg');
   else if (b.dataset.act === 'open') openMatch(id);
   else if (b.textContent !== 'Tap again to delete') b.textContent = 'Tap again to delete';
   else api('lin_act', { p_id: id, p_pid: pid, p_action: 'delete', p_data: {} }).then(refreshLobby, () => friendState('Could not delete that match.'));
 };
-/* A challenge link was opened: work out whether it is one to accept or one of yours */
-async function takeId(id) {
-  if (!isId(id)) return;
+/* A link was opened: a one-off challenge (#m-…) or a league (#l-…) */
+async function takeLink(hash) {
+  const m = /^#([ml])-([0-9a-z-]{6,36})$/i.exec(hash || ''); if (!m) return;
   try {
+    if (m[1].toLowerCase() === 'l') return await takeLeague(m[2].toUpperCase());
+    let id = m[2].toLowerCase();
+    if (!isId(id)) { const f = await api('lin_find', { p_code: id.toUpperCase() }); if (!f || f.error) return flash('kickMsg', 'That challenge no longer exists.'); id = f.id; }
     const st = await api('lin_get', { p_id: id, p_pid: pid });
     if (!st || st.error) return flash('kickMsg', 'That challenge no longer exists.');
     if (st.role === 'h' || st.role === 'g') { refreshLobby(); if (st.role === 'h' && !st.joined) { setTab('friends'); friendState('That is your own challenge. Send the link to a friend.'); } return; }
     if (st.joined) return flash('kickMsg', 'That match already has two teams.');
-    setInc({ id, name: String(st.h_name || 'A friend').slice(0, 24) });
-    if (!cur) { renderBuild(); setTab('squad'); }
-    if (introOpen()) { $('introChal').textContent = `${inc.name} has challenged you to a match.`; $('introChal').classList.remove('hidden'); }
-  } catch (e) { flash('kickMsg', 'Could not reach the server to open that challenge.'); }
+    setInc({ kind: 'm', id, name: String(st.h_name || 'A friend').slice(0, 24) });
+    announceInc();
+  } catch (e) { flash('kickMsg', 'Could not reach the server to open that link.'); }
+}
+function announceInc() {
+  if (!cur) { renderBuild(); setTab('squad'); }
+  if (inc && introOpen()) {
+    $('introChal').textContent = inc.kind === 'l' ? `You have been invited to the league ${inc.name}.` : `${inc.name} has challenged you to a match.`;
+    $('introChal').classList.remove('hidden');
+  }
 }
 
 /* ---------- Playing a match ---------- */
 let cur = null, timer = null, lastM = null;
 function showMatch() {
   $('buildView').classList.add('hidden'); $('matchView').classList.remove('hidden');
-  $('resultMsg').textContent = ''; $('backMsg').textContent = '';
+  $('resultMsg').textContent = '';
   window.scrollTo({ top: 0 });
   renderMatch();
 }
-/* kind: 'warm' against Nuttingham Forest, 'league' for a league fixture, 'live' for a shared match with a friend */
+/* kind: 'warm' against Nuttingham Forest, 'lg' a league fixture against a computer club, 'live' a shared match with another person */
 function startMatch(kind, L) {
-  const mine = JSON.parse(JSON.stringify(teams[0]));
-  let seed, tm, subs = [], tactics = [], auto, me;
+  let seed, tm, auto, me, form = [{}, {}];
   if (kind === 'warm') {
-    if (!full(teams[0]) || !full(teams[1])) return;
-    seed = Math.floor(Math.random() * 2147483647); tm = [mine, JSON.parse(JSON.stringify(teams[1]))]; auto = [1]; me = 0;
-  } else if (kind === 'league') {
-    seed = L.seed; me = L.home ? 0 : 1; tm = L.home ? [mine, L.oppTeam] : [L.oppTeam, mine]; auto = [1 - me];
-  } else { seed = L.seed; tm = [L.a, L.b]; auto = []; me = L.me; }
+    const v = squadOK(); if (!v.ok) return flash('kickMsg', v.msg);
+    seed = rseed(); tm = [clone(squad), genTeam(WARM_NAME, seed ^ 77, 82, 87)]; auto = [1]; me = 0;
+  } else { seed = L.seed; tm = [L.a, L.b]; me = L.me; form = L.form || form; auto = kind === 'lg' ? [1 - me] : []; }
   const ticks = ticksFor(seed);
-  cur = { kind, link: L || null, seed, ticks, hi: ticks.findIndex(t => t.ht), teams: tm, subs, tactics, auto, me, tab: 'feed', view: 0, half2: false, running: false, speed: 1, lineups: true };
+  cur = { kind, link: L || null, lgRef: kind === 'lg' ? { code: L.code, fi: L.fi } : (L && L.lgRef) || null, seed, ticks, hi: ticks.findIndex(t => t.ht), teams: tm, form,
+    subs: [], tactics: [], auto, me, tab: 'feed', view: 0, half2: false, running: false, speed: 1, lineups: true };
   cur.t = cur.hi + 1;
   if (kind === 'live') {
     cur.id = L.id; cur.t = 0; cur.seenFlags = {}; syncLive(L.st);
-    cur.view = store.done.includes(L.id) ? cur.t : Math.min(seenMap()[L.id] || 0, cur.t);
+    cur.view = store.done.includes(matchKey()) ? cur.t : Math.min(seenMap()[L.id] || 0, cur.t);
     cur.lineups = cur.view === 0;
   }
   clearTimeout(timer); showMatch();
 }
+const matchKey = () => cur.lgRef ? cur.lgRef.code + ':' + cur.lgRef.fi : cur.id;
 function record(M) {
   if (!M.done || cur.recorded) return;
   cur.recorded = true;
   const warm = cur.kind === 'warm', me = cur.me, a = M.score[me], b = M.score[1 - me];
   if (warm) store.warm = true;
-  else if (cur.kind === 'league') {
-    cur.counted = leagueResult(M);
-    if (cur.counted) { if (a > b) store.rec.w++; else if (a < b) store.rec.l++; else store.rec.d++; }
-  } else {
-    cur.counted = !store.done.includes(cur.link.key);
+  else {
+    const key = matchKey();
+    cur.counted = !store.done.includes(key);
     if (cur.counted) {
-      store.done = [cur.link.key, ...store.done].slice(0, 300);
+      store.done = [key, ...store.done].slice(0, 400);
       if (a > b) store.rec.w++; else if (a < b) store.rec.l++; else store.rec.d++;
+      store.form = [...store.form, a > b ? 'W' : a < b ? 'L' : 'D'].slice(-10);
+      /* one-off matches feed your squad's own form; league form is kept inside the league */
+      if (!cur.lgRef) for (const x of M.ratings[me]) store.hist[x.i] = [...(store.hist[x.i] || []), x.x].slice(-3);
     }
-
   }
-  if (warm || cur.counted) store.reports = [{ at: Date.now(), n: M.sides.map(x => x.name), sc: M.score.slice(), me, rows: M.ratings, warm, lg: cur.kind === 'league' }, ...store.reports].slice(0, 8);
-  if (cur.kind === 'live') refreshLobby();
-  if (!warm && cur.counted) store.form = [...store.form, a > b ? 'W' : a < b ? 'L' : 'D'].slice(-10);
+  if (warm || cur.counted) store.reports = [{ at: Date.now(), n: M.sides.map(x => x.name), sc: M.score.slice(), me, rows: M.ratings, warm, lg: !!cur.lgRef }, ...store.reports].slice(0, 8);
+  if (cur.lgRef) store.pending = [{ code: cur.lgRef.code, fi: cur.lgRef.fi, res: resultOf(M) }, ...store.pending].slice(0, 20);
   persist(); renderRecord(); renderReports();
+  if (cur.lgRef) flushPending();
+  if (cur.kind === 'live') refreshLobby();
+}
+function lineupHTML(t, s, me, fmap) {
+  const chem = chemOf(t);
+  return `<div><h3>${esc(t.name || 'Unnamed')}${me === s ? ' (you)' : ''}<span>${t.f} · rating ${teamOvr(t)}</span></h3><ol>` +
+    F[t.f].map(([role], i) => { const p = P[t.xi[i]]; return `<li><small>${role}</small><span>${esc(p.short)}${formTag(formF(fmap[p.id]))}</span><b>${Math.round(p.ovr * fit(p, role))}</b></li>`; }).join('') +
+    `</ol><p>Bench: ${t.bench.filter(x => x != null).map(id => esc(P[id].short)).join(', ') || 'none'}</p>${chem.clubs.length ? `<p>Chemistry: ${esc(chem.clubs.join(', '))}</p>` : ''}</div>`;
 }
 function renderMatch() {
-  const M = lastM = simulate(cur, cur.view), me = cur.me, k = cur.kind;
-  $('matchTag').textContent = k === 'league' ? `League · round ${cur.link.round + 1} of ${fixtures(store.league ? store.league.legs : 1).length}` : k === 'warm' ? 'Warm-up match' : `Live friend match · you are ${M.sides[me].name}`;
+  const M = lastM = simulate(cur, cur.view), me = cur.me, k = cur.kind, isLg = !!cur.lgRef;
+  $('matchTag').textContent = isLg ? `${lg && lg.code === cur.lgRef.code ? lg.name : 'League'} · round ${(cur.link && cur.link.round != null ? cur.link.round : (lg && lg.fx[cur.lgRef.fi] ? lg.fx[cur.lgRef.fi].r : 0)) + 1}` : k === 'warm' ? 'Warm-up match' : `Live friend match · you are ${M.sides[me].name}`;
   $('clock').textContent = M.clock;
   $('mName0').textContent = M.sides[0].name; $('mName1').textContent = M.sides[1].name;
   $('mScore').textContent = M.score[0] + ' - ' + M.score[1];
   $('mScorers0').textContent = M.goals[0].join(', '); $('mScorers1').textContent = M.goals[1].join(', ');
   const pt = M.poss[0] + M.poss[1], p0 = pt ? Math.round(M.poss[0] / pt * 100) : 50;
   $('stats').innerHTML = `<b>${p0}%</b><span>Possession</span><b>${100 - p0}%</b><b>${M.shots[0]}</b><span>Shots</span><b>${M.shots[1]}</b>
-    <b>${M.onT[0]}</b><span>On target</span><b>${M.onT[1]}</b><b>${M.sides[0].subs}</b><span>Subs made</span><b>${M.sides[1].subs}</b>`;
+    <b>${M.onT[0]}</b><span>On target</span><b>${M.onT[1]}</b><b>${M.sides[0].reds}</b><span>Red cards</span><b>${M.sides[1].reds}</b>`;
   $('feed').innerHTML = M.feed.slice(0, 60).map(e => `<li class="${e.kind} ${e.s >= 0 ? 's' + e.s : ''}"><time>${e.clock}</time><span>${esc(e.text)}</span></li>`).join('');
   const atHT = M.clock === 'HT' && cur.view >= cur.t && !cur.half2;
   $('playBtn').textContent = cur.running ? 'Pause' : cur.view === 0 ? 'Kick off' : atHT ? 'Start second half' : 'Resume';
@@ -1443,10 +1538,11 @@ function renderMatch() {
   $('skipBtn').classList.toggle('hidden', k === 'live');
   $('ment').classList.toggle('hidden', M.done || !!cur.lineups);
   for (const b of $('ment').querySelectorAll('button')) b.classList.toggle('on', +b.dataset.m === M.ment[me]);
-  /* match timeline: home chances above the line, away below, goals in amber */
+  /* match timeline: home chances above the line, away below, goals in amber, red cards in red */
   const N = cur.ticks.length, col = ['var(--home)', 'var(--away)'];
-  $('timeline').innerHTML = `<svg viewBox="0 0 ${N} 20" preserveAspectRatio="none" role="img" aria-label="Match timeline of chances and goals"><line x1="0" x2="${N}" y1="10" y2="10" stroke="var(--line)" stroke-width=".6"/>` +
+  $('timeline').innerHTML = `<svg viewBox="0 0 ${N} 20" preserveAspectRatio="none" role="img" aria-label="Match timeline of chances, goals and red cards"><line x1="0" x2="${N}" y1="10" y2="10" stroke="var(--line)" stroke-width=".6"/>` +
     M.tl.map((v, x) => v === 9 ? `<line x1="${x + .5}" x2="${x + .5}" y1="1" y2="19" stroke="var(--dim)" stroke-width=".4" stroke-dasharray="1.5 1.5"/>` : !v ? '' :
+      Math.abs(v) === 3 ? `<rect x="${x - .1}" width="1.2" y="${v > 0 ? 3 : 10}" height="7" fill="#ff3b3b"/>` :
       `<rect x="${x + .1}" width=".8" y="${v > 0 ? (v > 1 ? 1 : 5.5) : 10}" height="${Math.abs(v) > 1 ? 9 : 4.5}" fill="${Math.abs(v) > 1 ? 'var(--amber)' : col[v > 0 ? 0 : 1]}"/>`).join('') + '</svg>';
   for (const b of $('mTabs').querySelectorAll('button')) b.classList.toggle('on', b.dataset.t === cur.tab);
   $('liveRatings').innerHTML = cur.tab === 'marks' && !M.done ? reportHTML(M.sides.map(x => x.name), M.ratings, me) : '';
@@ -1454,32 +1550,30 @@ function renderMatch() {
   $('lineups').classList.toggle('hidden', !lu);
   $('feed').classList.toggle('hidden', lu || (cur.tab !== 'feed' && !M.done));
   $('liveRatings').classList.toggle('hidden', lu || cur.tab !== 'marks' || M.done);
-  for (const id of ['stats', 'timeline', 'mTabs']) $(id).classList.toggle('hidden', lu);
+  for (const id of ['stats', 'timeline']) $(id).classList.toggle('hidden', lu);
   $('mTabs').classList.toggle('hidden', lu || M.done);
-  if (lu) $('luBody').innerHTML = cur.teams.map((t, s) => `<div><h3>${esc(t.name || 'Unnamed')}${me === s ? ' (you)' : ''}<span>${t.f} · rating ${teamOvr(t)}</span></h3><ol>` +
-    F[t.f].map(([role], i) => { const p = P[t.xi[i]]; return `<li><small>${role}</small><span>${esc(p.short)}</span><b>${Math.round(p.ovr * fit(p, role))}</b></li>`; }).join('') +
-    `</ol><p>Bench: ${t.bench.filter(x => x != null).map(id => esc(P[id].short)).join(', ') || 'none'}</p></div>`).join('');
+  if (lu) $('luBody').innerHTML = cur.teams.map((t, s) => lineupHTML(t, s, me, cur.form[s] || {})).join('');
   $('liveCtrl').classList.toggle('hidden', M.done || lu);
   $('final').classList.toggle('hidden', !M.done);
   const note = cur.err ? cur.err : k === 'live' && !M.done && cur.otherHold && cur.view >= cur.t ? `Waiting for ${M.sides[1 - me].name} to make a change. The match carries on when they are done.` : '';
   $('waitMsg').textContent = note; $('waitMsg').classList.toggle('hidden', !note);
   if (M.done) {
-    const a = M.score[me], b = M.score[1 - me], inc = incoming(), lg = store.league;
+    const a = M.score[me], b = M.score[1 - me];
     $('finalHead').textContent = a === b ? 'Honours even' : a > b ? 'You win' : 'You lose';
     $('finalText').textContent = `${M.sides[0].name} ${M.score[0]}-${M.score[1]} ${M.sides[1].name}. Player of the match: ${M.motm}. ` +
-      (k === 'warm' ? 'Warm-ups do not count towards your record.' : cur.counted === false ? 'You have already played this one, so it does not count again.' : `Your record is now ${store.rec.w} won, ${store.rec.d} drawn, ${store.rec.l} lost.`);
-    $('nextUp').classList.toggle('hidden', k === 'live');
-    if (k === 'league' && lg) {
-      const pos = myPos(lg);
-      $('nextHead').textContent = lg.over ? (pos === 1 ? 'Champions. The title is yours.' : `Season over. You finished ${ordinal(pos)}.`) : `Round ${lg.round} done. You are ${ordinal(pos)} in the table.`;
-      $('nextText').textContent = lg.over ? 'See the final table and start a new season.' : `${fixtures(lg.legs).length - lg.round} to play. The other results are in.`;
+      (k === 'warm' ? 'Warm-ups do not count towards your record.' : cur.counted === false ? 'You have already seen this one, so it does not count again.' : `Your record is now ${store.rec.w} won, ${store.rec.d} drawn, ${store.rec.l} lost.`);
+    $('nextUp').classList.toggle('hidden', k === 'live' && !isLg);
+    if (isLg) {
+      $('nextHead').textContent = 'The result is in the league table.';
+      $('nextText').textContent = 'Every player\'s mark from this match now counts towards their form in this league.';
       $('nextChallenge').textContent = 'See the table';
     } else {
-      $('nextHead').textContent = inc ? `Warm-up done. ${inc.a.name} is waiting for you.` : 'Warm-up done. Now for the real thing.';
-      $('nextText').textContent = inc ? 'Their line-up is revealed just before kick off.' : 'Start a league season against the nut clubs, or challenge a mate from the Friends screen.';
-      $('nextChallenge').textContent = inc ? 'Play ' + inc.a.name : 'Start a league season';
+      $('nextHead').textContent = inc ? `Warm-up done. ${inc.name} is waiting.` : 'Warm-up done. Now for the real thing.';
+      $('nextText').textContent = inc ? (inc.kind === 'l' ? 'Join the league with this squad.' : 'Their line-up is revealed just before kick off.') : 'Start a league on your own or with mates, or challenge a friend to a one-off match.';
+      $('nextChallenge').textContent = inc ? (inc.kind === 'l' ? 'Join ' + inc.name : 'Play ' + inc.name) : 'Start a league';
     }
-    $('againBtn').textContent = k === 'warm' ? 'Another warm-up' : k === 'league' ? (lg && !lg.over ? 'Next league match' : 'Change team') : 'Rematch';
+    $('againBtn').textContent = k === 'warm' ? 'Another warm-up' : 'Rematch';
+    $('againBtn').classList.toggle('hidden', isLg);
     $('report').innerHTML = reportHTML(M.sides.map(x => x.name), M.ratings, me);
   }
   return M;
@@ -1489,37 +1583,41 @@ function loop() {
   clearTimeout(timer);
   if (!cur || !cur.running) return;
   if (cur.view >= cur.t) { if (cur.kind === 'live') return liveFrontier(); cur.running = false; renderMatch(); return; }
-  const before = lastM || simulate(cur, cur.view), goalsBefore = before.score[0] + before.score[1], feedBefore = before.feed.length;
+  const before = lastM || simulate(cur, cur.view), goalsBefore = before.score[0] + before.score[1], feedBefore = before.feed.length, redsBefore = before.sides[0].reds + before.sides[1].reds;
   cur.view++;
   if (cur.kind === 'live') setSeen(cur.id, cur.view);
   const M = renderMatch();
   if (M.done) { cur.running = false; record(M); renderMatch(); return; }
   if (M.clock === 'HT' && !cur.half2) { cur.running = false; renderMatch(); return; }
-  const goal = M.score[0] + M.score[1] > goalsBefore;
-  if (goal) flashGoal(M, before);
-  timer = setTimeout(loop, delay(goal ? 'goal' : M.feed.length > feedBefore ? 'chance' : ''));
+  const goal = M.score[0] + M.score[1] > goalsBefore, red = M.sides[0].reds + M.sides[1].reds > redsBefore;
+  if (goal) flashBoard('Goal ' + M.sides[M.score[0] > before.score[0] ? 0 : 1].name, 'goal');
+  else if (red) flashBoard('Red card', 'red');
+  timer = setTimeout(loop, delay(goal || red ? 'goal' : M.feed.length > feedBefore ? 'chance' : ''));
 }
 let flashT = null;
-function flashGoal(M, before) {
-  const s = M.score[0] > before.score[0] ? 0 : 1, el = $('goalFlash');
-  el.textContent = 'Goal ' + M.sides[s].name; el.className = 'goalflash show s' + s;
+function flashBoard(text, kind) {
+  const el = $('goalFlash');
+  el.textContent = text; el.className = 'goalflash show ' + kind;
   $('board').classList.add('hit');
+  try { if (navigator.vibrate) navigator.vibrate(kind === 'goal' ? [60, 40, 60] : 120); } catch (e) {}
   clearTimeout(flashT); flashT = setTimeout(() => { el.className = 'goalflash'; $('board').classList.remove('hit'); }, 1400 / cur.speed + 300);
 }
 function leaveMatch() {
   clearTimeout(timer); clearTimeout(pollT); closeSubs(true);
   cur = null; lastM = null;
   $('matchView').classList.add('hidden'); $('buildView').classList.remove('hidden');
-  renderBuild(); setTab('squad'); refreshLobby();
+  renderBuild(); setTab('squad'); refreshLobby(); if (store.lgCode) loadLeague(store.lgCode);
 }
-const toFriendCard = () => setTab('friends');
-$('liveBtn').onclick = () => { const rm = readyMatch(); if (inc) acceptLive(); else if (rm) openMatch(rm.id); };
-$('kickBtn').onclick = () => { const rm = readyMatch(); if (!store.warm) startMatch('warm'); else if (inc) acceptLive(); else if (rm) openMatch(rm.id); else if (store.league && !store.league.over) playLeague(); else setTab('league'); };
+$('liveBtn').onclick = () => { const rm = readyMatch(); if (inc) acceptInc(); else if (rm) openMatch(rm.id); };
+$('kickBtn').onclick = () => {
+  const rm = readyMatch(), fx = lg && lg.status === 'live' ? myFixture(lg) : null;
+  if (!store.warm) startMatch('warm'); else if (inc) acceptInc(); else if (rm) openMatch(rm.id); else if (fx) playFixture(fx.fi); else setTab('league');
+};
 $('warmBtn').onclick = () => startMatch('warm');
 $('skipWarm').onclick = () => { store.warm = true; persist(); renderBuild(); };
 $('nextChallenge').onclick = () => {
-  if (cur.kind === 'league') { leaveMatch(); return setTab('league'); }
-  if (inc) { leaveMatch(); return acceptLive(); }
+  if (cur.lgRef) { leaveMatch(); return setTab('league'); }
+  if (inc) { leaveMatch(); return acceptInc(); }
   leaveMatch(); setTab('league');
 };
 $('ment').onclick = e => {
@@ -1530,12 +1628,11 @@ $('ment').onclick = e => {
   renderMatch();
 };
 $('mTabs').onclick = e => { const b = e.target.closest('button'); if (b && cur) { cur.tab = b.dataset.t; renderMatch(); } };
-$('luGo').onclick = () => { cur.lineups = false; cur.running = true; loop(); renderMatch(); };
+$('luGo').onclick = () => { cur.lineups = false; cur.err = ''; cur.running = true; loop(); renderMatch(); };
 $('againBtn').onclick = () => {
   if (cur.kind === 'warm') return startMatch('warm');
-  if (cur.kind === 'league') { const more = store.league && !store.league.over; leaveMatch(); return more ? playLeague() : setTab('squad'); }
   const id = cur.id;
-  api('lin_act', { p_id: id, p_pid: pid, p_action: 'rematch', p_data: { seed: Math.floor(Math.random() * 2147483647) } })
+  api('lin_act', { p_id: id, p_pid: pid, p_action: 'rematch', p_data: { seed: rseed() } })
     .then(r => { leaveMatch(); if (r && r.new) openMatch(r.new); else setTab('friends'); }, () => { $('resultMsg').textContent = 'Could not set up the rematch. Check your connection.'; });
 };
 $('backBtn').onclick = leaveMatch;
@@ -1555,8 +1652,7 @@ $('skipBtn').onclick = () => {
 };
 $('resultBtn').onclick = () => {
   const M = lastM, g = s => M.goals[s].length ? ' (' + M.goals[s].join(', ') + ')' : '';
-  const text = `Let It Nut result: ${M.sides[0].name} ${M.score[0]}${g(0)} - ${M.score[1]} ${M.sides[1].name}${g(1)}. Player of the match: ${M.motm}.`;
-  navigator.clipboard.writeText(text).then(() => flash('resultMsg', 'Score copied.'), () => { $('resultMsg').textContent = text; });
+  share(`${BRAND}: ${M.sides[0].name} ${M.score[0]}${g(0)} - ${M.score[1]} ${M.sides[1].name}${g(1)}. Player of the match: ${M.motm}.`, APP_URL, 'resultMsg');
 };
 
 /* ---------- Substitutions ---------- */
@@ -1571,17 +1667,17 @@ function openSubs() {
   renderSubs();
 }
 function renderSubs() {
-  const M = lastM, S = M.sides[sub.s], left = MAXSUBS - S.subs, both = false;
-  $('subSides').innerHTML = M.sides.map((x, s) => !both && s !== cur.me ? '' : `<button class="chip ${s === sub.s ? 'on' : ''}" data-s="${s}">${esc(x.name)}</button>`).join('');
-  $('subOut').innerHTML = S.slots.map((sl, i) => `<li class="${sub.out === i ? 'sel' : ''}"><button data-i="${i}"><span class="ov">${Math.round(eff(sl, M.min))}</span><span><b>${esc(sl.p.short)}</b><small>${sl.role}</small></span></button></li>`).join('');
+  const M = lastM, S = M.sides[sub.s], left = MAXSUBS - S.subs, live = M.ratings[sub.s];
+  const mk = id => { const r = live.find(x => x.i === id); return r ? r.x.toFixed(1) : ''; };
+  $('subSides').innerHTML = `<span class="chip on">${esc(S.name)}</span>`;
+  $('subOut').innerHTML = S.slots.map((sl, i) => `<li class="${sub.out === i ? 'sel' : ''}"><button data-i="${i}" ${sl.red ? 'disabled' : ''}><span class="ov">${sl.red ? '–' : Math.round(eff(sl, M.min))}</span><span><b>${esc(sl.p.short)}</b><small>${sl.role}${sl.red ? ' · sent off' : ' · mark ' + mk(sl.p.id)}</small></span></button></li>`).join('');
   $('subIn').innerHTML = S.bench.map((p, i) => `<li class="${sub.inn === i ? 'sel' : ''}"><button data-i="${i}"><span class="ov">${p.ovr}</span><span><b>${esc(p.short)}</b><small>${p.pos.join(' / ')}</small></span></button></li>`).join('')
     || '<li><p style="color:var(--dim);font-size:13px">No one left on the bench.</p></li>';
   $('subGo').disabled = sub.out == null || sub.inn == null || left <= 0;
   $('subGo').textContent = left > 0 ? `Make substitution (${left} left)` : 'No substitutions left';
 }
 $('subsBtn').onclick = openSubs;
-$('subSides').onclick = e => { const b = e.target.closest('.chip'); if (b) { sub.s = +b.dataset.s; sub.out = sub.inn = null; renderSubs(); } };
-$('subOut').onclick = e => { const b = e.target.closest('button'); if (b) { sub.out = +b.dataset.i; renderSubs(); } };
+$('subOut').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { sub.out = +b.dataset.i; renderSubs(); } };
 $('subIn').onclick = e => { const b = e.target.closest('button'); if (b) { sub.inn = +b.dataset.i; renderSubs(); } };
 $('subGo').onclick = () => {
   const S = lastM.sides[sub.s], on = S.bench[sub.inn], off = S.slots[sub.out].p;
@@ -1606,51 +1702,66 @@ $('subSheet').onclick = e => { if (e.target === $('subSheet')) closeSubs(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (pk) closePicker(); if (sub) closeSubs(false); } });
 
 /* ---------- Sections of the team screen ---------- */
+let tab = 'squad';
 function setTab(name) {
+  tab = name;
   for (const b of $('nav').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === name);
   for (const t of ['squad', 'league', 'friends', 'reports']) $('tab-' + t).classList.toggle('hidden', t !== name);
-  if (name === 'league') renderLeague();
+  if (name === 'league') { renderLeague(); refreshLeagues(); }
   if (name === 'friends') refreshLobby();
   window.scrollTo({ top: 0 });
 }
 $('nav').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
 
-/* ---------- League: you and seven nut clubs ---------- */
+/* ---------- Leagues: play alone against the nut clubs, or share the link and let friends in before you start ---------- */
 const CLUBS = ['Nuttingham Forest', 'Chestnut Palace', 'Walnut Wanderers', 'Hazel Hotspur', 'Pecan Athletic', 'Almond Villa', 'Cashew City'];
-const DIFFS = [['Sunday league', 80, 85], ['Top flight', 83, 89], ['Invincibles', 87, 94]];
-function genTeam(name, seed, lo, hi) {
-  const r = mulberry(seed), rp = a => a[Math.floor(r() * a.length)], t = blankTeam(name, rp(FKEYS));
-  const cand = test => {
-    let c = P.filter(p => test(p) && !used(t, p.id) && p.ovr >= lo && p.ovr <= hi);
-    if (c.length < 2) c = P.filter(p => test(p) && !used(t, p.id)).sort((a, b) => Math.abs(a.ovr - (lo + hi) / 2) - Math.abs(b.ovr - (lo + hi) / 2)).slice(0, 4);
-    return c;
-  };
-  F[t.f].forEach(([role], i) => { t.xi[i] = rp(cand(p => p.pos.includes(role))).id; });
-  ['GK', 'CB', 'CM', 'RW', 'ST'].forEach((role, i) => { t.bench[i] = rp(cand(p => p.pos[0] === role)).id; });
-  return t;
+let lg = null, lgList = [], aiBusy = false;
+const ordinal = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
+const lgLink = code => APP_URL + '#l-' + code;
+function okLeagueState(s) {
+  return s && typeof s.code === 'string' && Array.isArray(s.members) && Array.isArray(s.fx) && Number.isInteger(s.me)
+    && s.fx.every(f => f && Number.isInteger(f.r) && s.members[f.h] && s.members[f.a] && Number.isFinite(f.seed));
 }
-/* Round robin for 8 clubs (0 is you). Returns rounds of [home, away] pairs. */
-function fixtures(legs) {
-  const arr = [0, 1, 2, 3, 4, 5, 6, 7], out = [];
-  for (let r = 0; r < 7; r++) {
-    out.push([0, 1, 2, 3].map(i => (r + i) % 2 ? [arr[7 - i], arr[i]] : [arr[i], arr[7 - i]]));
+function setLeague(st) {
+  if (!okLeagueState(st)) return false;
+  lg = st;
+  if (store.lgCode !== st.code) { store.lgCode = st.code; persist(); }
+  /* a title the first time you see a finished league with you on top */
+  if (lg.status === 'done' && lg.me >= 0 && !store.won.includes(lg.code) && leagueTable(lg)[0].i === lg.me) { store.won.push(lg.code); store.titles++; persist(); renderRecord(); }
+  if (tab === 'league') renderLeague();
+  if (!cur) renderBuild();
+  return true;
+}
+async function refreshLeagues() {
+  try { const rows = await api('lin_league_mine', { p_pid: pid }); if (Array.isArray(rows)) { lgList = rows; if (tab === 'league' && !lg) renderLeague(); } } catch (e) {}
+}
+async function loadLeague(code, quiet) {
+  try {
+    const st = await api('lin_league_get', { p_code: code, p_pid: pid });
+    if (!st || st.error || st.status === 'closed' || st.me < 0) { if (lg && lg.code === code) lg = null; if (store.lgCode === code) { store.lgCode = ''; persist(); } if (tab === 'league') renderLeague(); if (!cur) renderBuild(); return; }
+    setLeague(st); runAI();
+  } catch (e) { if (!quiet) flash('lgMsg', NET); }
+}
+/* Round robin for an even number of clubs. legs 2 adds the reverse fixtures. */
+function roundRobin(n, legs) {
+  const arr = Array.from({ length: n }, (_, i) => i), out = [];
+  for (let r = 0; r < n - 1; r++) {
+    for (let i = 0; i < n / 2; i++) out.push((r + i) % 2 ? { r, h: arr[n - 1 - i], a: arr[i] } : { r, h: arr[i], a: arr[n - 1 - i] });
     arr.splice(1, 0, arr.pop());
   }
-  return legs === 2 ? out.concat(out.map(rd => rd.map(([h, a]) => [a, h]))) : out;
+  return legs === 2 ? out.concat(out.map(f => ({ r: f.r + n - 1, h: f.a, a: f.h }))) : out;
 }
-const lgSeed = (l, round, k) => (l.seed + round * 7919 + k * 104729) % 2147483647;
-const clubName = (l, i) => i === 0 ? (teams[0].name || store.name || 'My XI') : l.clubs[i - 1].n;
-const clubTeam = (l, i) => unpackTeam(l.clubs[i - 1].t, l.clubs[i - 1].n);
-function okLeague(l) {
-  return l && Number.isFinite(l.seed) && [0, 1, 2].includes(l.diff) && [1, 2].includes(l.legs) && Number.isInteger(l.round) && l.round >= 0
-    && Array.isArray(l.clubs) && l.clubs.length === 7 && l.clubs.every(c => c && typeof c.n === 'string' && unpackTeam(c.t, c.n))
-    && Array.isArray(l.res) && l.res.every(r => Array.isArray(r) && r.length === 4 && r.every(Number.isInteger)) && l.sc && typeof l.sc === 'object';
+const curRound = l => { const open = l.fx.filter(f => !f.res); return open.length ? Math.min(...open.map(f => f.r)) : null; };
+function myFixture(l) {
+  const r = curRound(l); if (r == null || l.me < 0) return null;
+  const fi = l.fx.findIndex(f => f.r === r && !f.res && (f.h === l.me || f.a === l.me));
+  return fi < 0 ? null : Object.assign({ fi }, l.fx[fi]);
 }
 function leagueTable(l) {
-  const rows = [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ i, n: clubName(l, i), p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] }));
-  for (const [h, a, hs, as] of l.res) {
-    if (!rows[h] || !rows[a]) continue;
-    const H = rows[h], A = rows[a];
+  const rows = l.members.map((m, i) => ({ i, n: m.name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] }));
+  for (const f of l.fx) {
+    if (!f.res || !Array.isArray(f.res.s)) continue;
+    const H = rows[f.h], A = rows[f.a], hs = +f.res.s[0] || 0, as = +f.res.s[1] || 0;
     H.p++; A.p++; H.gf += hs; H.ga += as; A.gf += as; A.ga += hs;
     if (hs > as) { H.w++; A.l++; H.pts += 3; H.form.push('W'); A.form.push('L'); }
     else if (hs < as) { A.w++; H.l++; A.pts += 3; A.form.push('W'); H.form.push('L'); }
@@ -1658,111 +1769,205 @@ function leagueTable(l) {
   }
   return rows.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || x.n.localeCompare(y.n));
 }
-const ordinal = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
-const myPos = l => leagueTable(l).findIndex(r => r.i === 0) + 1;
-function startLeague() {
-  if (!full(teams[0])) return flash('lgMsg', 'Pick all 11 players on the Squad screen first.');
-  const diff = +$('lgDiff').value, legs = +$('lgLen').value, seed = Math.floor(Math.random() * 2147483647), r = mulberry(seed ^ 0x9e3779b9);
-  const tiers = [2, 1, 0, 0, 0, -1, -1].sort(() => r() - .5), names = CLUBS.slice().sort(() => r() - .5);
-  const clubs = names.map((n, i) => ({ n, t: packTeam(genTeam(n, seed + i * 31 + 5, DIFFS[diff][1] + tiers[i], DIFFS[diff][2] + tiers[i])) }));
-  store.league = { seed, diff, legs, clubs, round: 0, res: [], sc: {}, over: false };
-  persist(); renderLeague(); renderBuild();
+function goldenBoot(l) {
+  const n = {};
+  for (const f of l.fx) if (f.res && Array.isArray(f.res.g)) [f.h, f.a].forEach((club, s) => { for (const id of (f.res.g[s] || [])) if (P[id]) { const k = club + ':' + id; (n[k] = n[k] || { club, id, g: 0 }).g++; } });
+  return Object.values(n).sort((a, b) => b.g - a.g).slice(0, 5);
 }
-function nextFixture(l) {
-  const rd = fixtures(l.legs)[l.round]; if (!rd) return null;
-  const fx = rd.find(f => f.includes(0)), home = fx[0] === 0, opp = home ? fx[1] : fx[0];
-  return { round: l.round, home, opp, oppTeam: clubTeam(l, opp), seed: lgSeed(l, l.round, 0) };
+async function createLeague() {
+  const v = squadOK(); if (!v.ok) return flash('lgMsg', v.msg + ' Build it on the Squad screen.');
+  const name = ($('lgName').value.trim() || clubName() + ' league').slice(0, 30);
+  try {
+    const st = await api('lin_league_create', { p_pid: pid, p_name: name, p_club: clubName(), p_team: packTeam(squad), p_legs: +$('lgLen').value === 2 ? 2 : 1, p_seed: rseed() });
+    if (!st || st.error) return flash('lgMsg', st && st.error === 'too_many' ? 'You have created a lot of leagues today.' : 'Could not create the league. Try again.');
+    $('lgName').value = ''; setLeague(st); refreshLeagues();
+  } catch (e) { flash('lgMsg', NET); }
 }
-function playLeague() {
-  const l = store.league, fx = l && !l.over && nextFixture(l);
-  if (!fx) return setTab('league');
-  if (!full(teams[0])) { setTab('squad'); return flash('kickMsg', 'Pick all 11 players first.'); }
-  startMatch('league', fx);
+/* A league link was opened */
+async function takeLeague(code) {
+  const st = await api('lin_league_get', { p_code: code, p_pid: pid });
+  if (!st || st.error || st.status === 'closed') return flash('kickMsg', 'That league no longer exists.');
+  if (st.me >= 0) { setLeague(st); if (!cur) setTab('league'); return; }
+  if (st.status !== 'open') return flash('kickMsg', `${st.name} has already started, so it is closed to new teams.`);
+  setInc({ kind: 'l', code, name: String(st.name).slice(0, 30) });
+  announceInc();
 }
-/* Bank your result, play the other three games of the round, and move the season on */
-function leagueResult(M) {
-  const l = store.league, L = cur.link;
-  if (!l || l.round !== L.round) return false;
-  const me = cur.me;
-  l.res.push(L.home ? [0, L.opp, M.score[0], M.score[1]] : [L.opp, 0, M.score[0], M.score[1]]);
-  for (const x of M.ratings[me]) if (x.g || x.a) { const o = l.sc[x.i] || (l.sc[x.i] = [0, 0]); o[0] += x.g; o[1] += x.a; }
-  fixtures(l.legs)[l.round].forEach(([h, a], k) => {
-    if (h === 0 || a === 0) return;
-    const seed = lgSeed(l, l.round, k + 1);
-    const R = simulate({ seed, ticks: ticksFor(seed), teams: [clubTeam(l, h), clubTeam(l, a)], subs: [], tactics: [], auto: [0, 1] }, 999);
-    l.res.push([h, a, R.score[0], R.score[1]]);
-  });
-  l.round++;
-  if (l.round >= fixtures(l.legs).length) { l.over = true; if (myPos(l) === 1) store.titles++; }
-  return true;
+async function joinLeague(code) {
+  try {
+    const st = await api('lin_league_join', { p_code: code, p_pid: pid, p_club: clubName(), p_team: packTeam(squad) });
+    if (st && st.error) { setInc(null); renderBuild(); return flash('kickMsg', st.error === 'closed' ? 'That league has already started.' : st.error === 'full' ? 'That league is full.' : 'That league no longer exists.'); }
+    setInc(null); setLeague(st); refreshLeagues(); setTab('league');
+  } catch (e) { flash('kickMsg', NET); }
+}
+/* The creator closes entries: nut clubs fill the league to at least six clubs and an even number, then the fixtures are drawn */
+async function startSeason() {
+  if (!lg || !lg.owner || lg.status !== 'open') return;
+  const humans = lg.members.length, total = Math.max(6, humans + humans % 2), r = mulberry(lg.seed ^ 0x9e3779b9);
+  const names = CLUBS.slice().sort(() => r() - .5), tiers = [1, 0, 0, -1, 1, -1, 0];
+  const ai = Array.from({ length: total - humans }, (_, i) => ({ name: names[i], team: packTeam(genTeam(names[i], lg.seed + i * 31 + 5, 84 + tiers[i], 89 + tiers[i])) }));
+  const fx = roundRobin(total, lg.legs).map((f, i) => Object.assign(f, { seed: (lg.seed + i * 7919 + 13) % 2147483647 }));
+  try {
+    const st = await api('lin_league_start', { p_code: lg.code, p_pid: pid, p_ai: ai, p_fx: fx });
+    if (!st || st.error) return flash('lgMsg2', 'Could not start the season. Try again.');
+    setLeague(st); runAI();
+  } catch (e) { flash('lgMsg2', NET); }
+}
+const resultOf = M => ({ s: M.score.slice(), g: M.gid, m: M.ratings.map(rows => rows.map(x => [x.i, x.x])) });
+/* Send any league results this phone has played but the server has not yet confirmed */
+let flushing = false;
+async function flushPending() {
+  if (flushing) return; flushing = true;
+  try {
+    while (store.pending.length) {
+      const p = store.pending[store.pending.length - 1];
+      const st = await api('lin_league_report', { p_code: p.code, p_pid: pid, p_fi: p.fi, p_res: p.res });
+      store.pending.pop(); persist();
+      if (st && !st.error && lg && st.code === lg.code) { setLeague(st); runAI(); }
+    }
+  } catch (e) {} finally { flushing = false; }
+}
+/* Lock a fixture's line-ups and form on the server, then play it out with the computer running both sides */
+async function simFixture(fi) {
+  const code = lg.code, lk = await api('lin_league_lock', { p_code: code, p_pid: pid, p_fi: fi });
+  if (!lk || lk.error || !lk.lock) return lk && lk.error ? lk.error : 'error';
+  const a = unpackTeam(lk.lock.ht, lk.lock.hn), b = unpackTeam(lk.lock.gt, lk.lock.gn); if (!a || !b) return 'error';
+  const M = simulate({ seed: lk.seed, ticks: ticksFor(lk.seed), teams: [a, b], form: [lk.lock.hh || {}, lk.lock.gh || {}], subs: [], tactics: [], auto: [0, 1] }, 999);
+  const st = await api('lin_league_report', { p_code: code, p_pid: pid, p_fi: fi, p_res: resultOf(M) });
+  if (st && st.error) return st.error;
+  if (lg && lg.code === code) setLeague(st);
+  return '';
+}
+/* Matches between two computer clubs play themselves as soon as their round is open */
+async function runAI() {
+  if (aiBusy || !lg || lg.status !== 'live' || lg.me < 0) return;
+  aiBusy = true;
+  try {
+    for (let guard = 0; guard < 60 && lg && lg.status === 'live'; guard++) {
+      const r = curRound(lg), fi = lg.fx.findIndex(f => f.r === r && !f.res && lg.members[f.h].ai && lg.members[f.a].ai);
+      if (fi < 0 || await simFixture(fi)) break;
+    }
+  } catch (e) {} finally { aiBusy = false; }
+}
+async function playFixture(fi) {
+  const v = squadOK(); if (!v.ok) { setTab('squad'); return flash('kickMsg', v.msg); }
+  const code = lg.code, mine = lg.members[lg.me];
+  try {
+    if (mine.team !== packTeam(squad) || mine.name !== clubName()) {
+      const st = await api('lin_league_team', { p_code: code, p_pid: pid, p_club: clubName(), p_team: packTeam(squad) });
+      if (st && !st.error) setLeague(st);
+    }
+    const lk = await api('lin_league_lock', { p_code: code, p_pid: pid, p_fi: fi });
+    if (!lk || lk.error) { loadLeague(code); return flash('lgMsg2', lk && lk.error === 'round' ? 'The previous round has not finished yet.' : lk && lk.error === 'played' ? 'That match has already been played.' : 'Could not open that match.'); }
+    if (lk.mid) return openMatch(lk.mid, { code, fi });
+    const a = unpackTeam(lk.lock.ht, lk.lock.hn), b = unpackTeam(lk.lock.gt, lk.lock.gn);
+    if (!a || !b) return flash('lgMsg2', 'Could not open that match.');
+    startMatch('lg', { code, fi, round: lk.r, seed: lk.seed, a, b, me: lk.h === lg.me ? 0 : 1, form: [lk.lock.hh || {}, lk.lock.gh || {}] });
+  } catch (e) { flash('lgMsg2', NET); flash('kickMsg', NET); }
 }
 function renderLeague() {
-  const l = store.league;
-  $('lgSetup').classList.toggle('hidden', !!l);
-  $('lgLive').classList.toggle('hidden', !l);
-  if (!l) return;
-  const total = fixtures(l.legs).length, fx = l.over ? null : nextFixture(l), pos = myPos(l), tbl = leagueTable(l);
-  const chips = f => f.slice(-5).map(x => `<i class="fc ${x}">${x}</i>`).join('');
-  let h = `<p class="lghead">${DIFFS[l.diff][0]} · ${l.over ? 'Season over' : `Round ${l.round + 1} of ${total}`} · You are ${ordinal(pos)}</p>`;
-  if (l.over) h += `<div class="next" style="border:0;margin:0;padding:0"><h3>${pos === 1 ? 'Champions. The title is yours.' : `You finished ${ordinal(pos)}.`}</h3>
-    <p>${pos === 1 ? 'Try a harder league next.' : 'Check your match reports, change the team and go again.'}</p></div>
-    <button class="btn go" data-act="new" style="font-size:22px;margin:8px 0">Start a new season</button>`;
-  else h += `<div class="fixture"><small>NEXT · ${fx.home ? 'HOME' : 'AWAY'}</small><b>${esc(fx.home ? clubName(l, 0) : fx.oppTeam.name)} v ${esc(fx.home ? fx.oppTeam.name : clubName(l, 0))}</b>
-    <span>${esc(fx.oppTeam.name)} play ${fx.oppTeam.f} and are rated ${teamOvr(fx.oppTeam)}. You are rated ${full(teams[0]) ? teamOvr(teams[0]) : 'unpicked'}.</span></div>
-    <button class="btn go" data-act="play" style="font-size:22px;margin:8px 0">Play league match</button>`;
-  h += `<div class="tblwrap"><table class="tbl"><thead><tr><th></th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th><th class="l">Form</th></tr></thead><tbody>` +
-    tbl.map((r, k) => `<tr class="${r.i === 0 ? 'me' : ''}"><td>${k + 1}</td><td class="l">${esc(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.pts}</b></td><td class="l">${chips(r.form)}</td></tr>`).join('') + '</tbody></table></div>';
-  if (l.round > 0) {
-    const last = l.res.slice(-4);
-    h += '<h3 class="lgsub">Last round</h3><ul class="lgres">' + last.map(([a, b, x, y]) => `<li class="${a === 0 || b === 0 ? 'me' : ''}"><span>${esc(clubName(l, a))}</span><b>${x} - ${y}</b><span>${esc(clubName(l, b))}</span></li>`).join('') + '</ul>';
-    const sc = Object.keys(l.sc).filter(k => P[k]).map(k => ({ p: P[k], g: l.sc[k][0], a: l.sc[k][1] })).sort((x, y) => y.g - x.g || y.a - x.a).slice(0, 5);
-    if (sc.length) h += '<h3 class="lgsub">Your top scorers</h3><ul class="lgres">' + sc.map(s => `<li><span>${esc(s.p.name)}</span><b>${s.g}</b><span>${s.a} assist${s.a === 1 ? '' : 's'}</span></li>`).join('') + '</ul>';
+  $('lgHome').classList.toggle('hidden', !!lg);
+  $('lgView').classList.toggle('hidden', !lg);
+  if (!lg) {
+    $('lgListWrap').classList.toggle('hidden', !lgList.length);
+    $('lgList').innerHTML = lgList.map(l => `<li><div><b>${esc(l.name)}</b><small>${l.status === 'open' ? 'Entries open' : l.status === 'done' ? 'Season over' : 'In progress'} · ${l.humans} player${l.humans === 1 ? '' : 's'}${l.owner ? ' · yours' : ''}</small></div><button class="btn mini" data-code="${esc(l.code)}">Open</button></li>`).join('');
+    return;
   }
-  if (!l.over) h += '<button class="btn mini" data-act="quit" style="margin-top:12px">Abandon this season</button>';
+  const l = lg, me = l.me, chips = f => f.slice(-5).map(x => `<i class="fc ${x}">${x}</i>`).join('');
+  const nm = i => esc(l.members[i].name);
+  let h = `<p class="lghead">${esc(l.name)}</p>`;
+  if (l.status === 'open') {
+    const humans = l.members.length, total = Math.max(6, humans + humans % 2);
+    h += `<p>Entries are open. ${humans} team${humans === 1 ? '' : 's'} in so far. Share the link and friends can join with their own squads.${l.owner ? ' When you have everyone you want, close entries and the season starts.' : ' The creator starts the season when everyone is in.'}</p>
+      <ul class="lgres">${l.members.map((m, i) => `<li class="${i === me ? 'me' : ''}"><span>${esc(m.name)}</span><b></b><span>${m.owner ? 'creator' : 'joined'}</span></li>`).join('')}</ul>
+      <button class="btn" data-act="share" style="width:100%;margin-top:10px">Share the league link</button>`;
+    if (l.owner) h += `<button class="btn go" data-act="start" style="font-size:21px;margin-top:8px">${humans === 1 ? 'Play it solo: start the season' : 'Close entries and start the season'}</button>
+      <p style="margin-top:8px">${total - humans} nut club${total - humans === 1 ? '' : 's'} will join to make ${total} teams, playing each other ${l.legs === 2 ? 'home and away' : 'once'}.</p>`;
+  } else {
+    const tbl = leagueTable(l), pos = tbl.findIndex(r => r.i === me) + 1, r = curRound(l), rounds = Math.max(...l.fx.map(f => f.r)) + 1, fx = myFixture(l);
+    h += `<p class="lgsubhead">${l.status === 'done' ? 'Season over' : `Round ${r + 1} of ${rounds}`} · You are ${ordinal(pos)}</p>`;
+    if (l.status === 'done') h += `<div class="next" style="border:0;margin:0 0 8px;padding:0"><h3>${pos === 1 ? 'Champions. The title is yours.' : `You finished ${ordinal(pos)}.`}</h3></div>`;
+    else if (fx) {
+      const home = fx.h === me, opp = l.members[home ? fx.a : fx.h];
+      h += `<div class="fixture"><small>YOUR MATCH · ${home ? 'HOME' : 'AWAY'}</small><b>${nm(fx.h)} v ${nm(fx.a)}</b>
+        <span>${opp.ai ? 'A nut club, run by the computer.' : fx.mid ? 'A live match against another player. It is open now.' : 'A live match against another player. Either of you can start it.'}</span></div>
+        <button class="btn go" data-act="play" data-fi="${fx.fi}" style="font-size:22px;margin:8px 0">${fx.mid ? 'Open the match' : 'Play league match'}</button>`;
+    } else h += '<p>Your match this round is done. The next round opens when the other matches finish.</p>';
+    h += `<div class="tblwrap"><table class="tbl"><thead><tr><th></th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th><th class="l">Form</th></tr></thead><tbody>` +
+      tbl.map((x, k) => `<tr class="${x.i === me ? 'me' : ''}"><td>${k + 1}</td><td class="l">${esc(x.n)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf - x.ga > 0 ? '+' : ''}${x.gf - x.ga}</td><td><b>${x.pts}</b></td><td class="l">${chips(x.form)}</td></tr>`).join('') + '</tbody></table></div>';
+    const showRound = rr => l.fx.map((f, fi) => ({ f, fi })).filter(x => x.f.r === rr).map(({ f, fi }) => {
+      const mine = f.h === me || f.a === me, human = !l.members[f.h].ai || !l.members[f.a].ai;
+      const mid = f.res ? `${f.res.s[0]} - ${f.res.s[1]}` : f.mid ? 'live' : 'v';
+      const btn = !f.res && l.owner && !mine && human && rr === r ? `<button class="btn mini" data-act="auto" data-fi="${fi}">Auto-play</button>` : '';
+      return `<li class="${mine ? 'me' : ''}"><span>${nm(f.h)}</span><b>${mid}</b><span>${nm(f.a)} ${btn}</span></li>`;
+    }).join('');
+    if (r != null) h += `<h3 class="lgsub">Round ${r + 1}</h3><ul class="lgres">${showRound(r)}</ul>`;
+    const last = r == null ? rounds - 1 : r - 1;
+    if (last >= 0) h += `<h3 class="lgsub">Round ${last + 1} results</h3><ul class="lgres">${showRound(last)}</ul>`;
+    const gb = goldenBoot(l);
+    if (gb.length) h += '<h3 class="lgsub">Golden boot</h3><ul class="lgres">' + gb.map(s => `<li class="${s.club === me ? 'me' : ''}"><span>${esc(P[s.id].name)}</span><b>${s.g}</b><span>${nm(s.club)}</span></li>`).join('') + '</ul>';
+    const hist = (l.members[me] || {}).hist || {}, fl = squad.xi.concat(squad.bench).filter(id => id != null && hist[id]).map(id => ({ p: P[id], f: formF(hist[id]), a: hist[id] }));
+    if (fl.length) h += '<h3 class="lgsub">Your form in this league</h3><p>From each player\'s last three marks here. Form shifts how well they play in your next league match.</p><ul class="lgres">' +
+      fl.sort((x, y) => y.f - x.f).map(x => `<li><span>${esc(x.p.name)}</span><b>${x.f > 0 ? '+' + x.f : x.f}</b><span>${x.a.map(v => (+v).toFixed(1)).join(', ')}</span></li>`).join('') + '</ul>';
+    h += `<button class="btn" data-act="share" style="width:100%;margin-top:12px">Share this league</button>`;
+  }
+  h += `<p class="msg" id="lgMsg2"></p><div class="row" style="margin-top:10px"><button class="btn mini" data-act="back">All leagues</button><button class="btn mini" data-act="quit">${l.owner ? 'Delete this league' : 'Leave this league'}</button></div>`;
   $('lgBody').innerHTML = h;
 }
-$('lgStart').onclick = startLeague;
-$('lgBody').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.act === 'play') playLeague();
-  else if (b.dataset.act === 'quit') { if (b.textContent.startsWith('Tap again')) { store.league = null; persist(); renderLeague(); renderBuild(); } else b.textContent = 'Tap again to abandon the season'; }
-  else { store.league = null; persist(); renderLeague(); renderBuild(); }
+$('lgCreate').onclick = createLeague;
+$('lgList').onclick = e => { const b = e.target.closest('button'); if (b) loadLeague(b.dataset.code); };
+$('lgBody').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || !lg) return;
+  const a = b.dataset.act;
+  if (a === 'play') playFixture(+b.dataset.fi);
+  else if (a === 'start') { b.disabled = true; startSeason(); }
+  else if (a === 'share') share(lg.status === 'open' ? `Join my league ${lg.name} on ${BRAND}. Build a £${BUDGET}m squad and get in before it starts.` : `Follow ${lg.name} on ${BRAND}.`, lgLink(lg.code), 'lgMsg2');
+  else if (a === 'back') { lg = null; store.lgCode = ''; persist(); renderLeague(); refreshLeagues(); renderBuild(); }
+  else if (a === 'auto') {
+    if (!b.textContent.startsWith('Tap again')) { b.textContent = 'Tap again to auto-play'; return; }
+    b.disabled = true;
+    try { const err = await simFixture(+b.dataset.fi); if (err) flash('lgMsg2', err === 'in_play' ? 'That match is already being played.' : 'Could not auto-play that match.'); runAI(); } catch (x) { flash('lgMsg2', NET); }
+  } else if (a === 'quit') {
+    if (!b.textContent.startsWith('Tap again')) { b.textContent = 'Tap again to confirm'; return; }
+    try {
+      const r = await api('lin_league_quit', { p_code: lg.code, p_pid: pid });
+      if (r && r.error) return flash('lgMsg2', 'You cannot leave a league once the season has started.');
+      lg = null; store.lgCode = ''; persist(); renderLeague(); refreshLeagues(); renderBuild();
+    } catch (x) { flash('lgMsg2', NET); }
+  }
 };
 
 /* ---------- Start ---------- */
-function start(data) {
+function start() {
   loadLocal();
-  const ok = data && Array.isArray(data.teams) && data.teams.length === 2 && data.teams.every(t => t && F[t.f] && Array.isArray(t.xi) && Array.isArray(t.bench));
-  if (ok) { teams = data.teams; side = data.side ? 1 : 0; }
-  else {
-    const mine = store.my && decode(store.my);
-    if (mine) teams[0] = mine; else if (store.name) teams[0].name = store.name;
-    fillTeam(teams[1], true);
-  }
-  renderRecord(); renderSaved(); renderBuild();
-  renderReports();
-  if (!store.name && !store.my && !ok) {
-    const ex = blankTeam('', '4-3-3'); fillTeam(ex, false);
+  const mine = store.my && decode(store.my);
+  if (mine) squad = mine; else if (store.name) squad.name = store.name;
+  renderRecord(); renderSaved(); renderReports(); renderBuild();
+  if (!store.name && !store.my) {
+    const ex = blankTeam('', '4-3-3'); bestBudget(ex);
     $('exPitch').innerHTML = '<div class="box t"></div><div class="box b"></div>' + F[ex.f].map(([role, x, y], i) => {
       const p = P[ex.xi[i]];
       return `<div class="slot" style="left:${x}%;top:${y}%;--c:var(--home)"><div class="disc">${p.ovr}</div><span>${esc(p.short)}</span></div>`;
     }).join('');
+    $('exNote').textContent = `An example £${cost(ex)}m squad. Yours starts empty.`;
     $('intro').classList.remove('hidden');
   }
   const fromHash = () => {
-    const m = /^#m-([0-9a-f-]{36})$/i.exec(location.hash || '');
-    if (!m) return;
-    takeId(m[1].toLowerCase());
+    const hsh = location.hash || '';
+    if (!/^#[ml]-/i.test(hsh)) return;
+    takeLink(hsh);
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   };
   fromHash(); window.addEventListener('hashchange', fromHash);
-  if (inc && introOpen()) { $('introChal').textContent = `${inc.name} has challenged you to a match.`; $('introChal').classList.remove('hidden'); }
-  refreshLobby();
-  setInterval(() => { if (!cur && !document.hidden) refreshLobby(); }, 8000);
-  initCloud();
+  if (inc) announceInc();
+  refreshLobby(); flushPending();
+  if (store.lgCode) loadLeague(store.lgCode, true);
+  setInterval(() => {
+    if (cur || document.hidden) return;
+    refreshLobby();
+    if (store.lgCode) loadLeague(store.lgCode, true);
+  }, 8000);
 }
-if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
-else start((window.claude && window.claude.hot && window.claude.hot.data) || null);
+start();
 </script>
 </body>
 </html>
