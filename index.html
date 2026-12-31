@@ -69,7 +69,7 @@ button{cursor:pointer}
       <div><b id="recL">0</b><small>LOST</small></div>
     </div>
     <div class="formrow" id="formRow"></div>
-    <p class="savenote" id="saveNote">Saved on this device · version 9</p>
+    <p class="savenote" id="saveNote">Saved on this device · version 10</p>
   </div>
 </header>
 
@@ -209,11 +209,12 @@ summary small{color:var(--dim);flex:none}
   </div>
   </div>
   <div class="row">
-    <button class="btn" id="fillBtn">Fill the gaps</button>
-    <button class="btn" id="autoBtn">Best squad for £300m</button>
-    <button class="btn" id="randBtn">Random squad</button>
+    <button class="btn" id="draftBtn">Draft a squad</button>
+    <button class="btn" id="autoBtn">Pick it for me</button>
+    <button class="btn" id="randBtn">Lucky dip</button>
     <button class="btn" id="clearBtn">Clear</button>
   </div>
+  <button class="btn hidden" id="fillBtn" style="width:100%;margin-bottom:8px">Fill the gaps for me</button>
   <button class="btn go" id="kickBtn">Play warm-up match</button>
   <button class="btn hidden" id="warmBtn" style="width:100%;margin-top:8px">Play another warm-up</button>
   <button class="btn" id="skipWarm" style="width:100%;margin-top:8px">Skip the warm-up</button>
@@ -428,14 +429,16 @@ summary small{color:var(--dim);flex:none}
     <form class="namebox" id="introForm">
       <label for="introName">First, name your team</label>
       <input id="introName" maxlength="24" autocomplete="off" placeholder="e.g. Nutmeg Rovers">
-      <button class="btn go" id="introGo" disabled>Build my squad</button>
+      <button class="btn go" id="introGo" disabled>Next: build my squad</button>
     </form>
   </div>
 </div>
 
+<div class="intro hidden" id="draft" role="dialog" aria-modal="true" aria-label="Build your squad"><div class="in dr" id="drBody"></div></div>
+
 <!-- ============ SHEETS ============ -->
 <style>
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet .in{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 0 0;width:100%;max-width:560px;max-height:88%;display:flex;flex-direction:column;padding:12px 12px 0}
 .sheet h2{font-family:var(--display);font-size:24px;margin:0;text-transform:uppercase}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
@@ -631,6 +634,35 @@ html,body{font-size:14px;line-height:1.35;background:#04102e linear-gradient(165
 .rteam li small{font-size:9.5px}
 .rteam li em{font-size:9.5px}
 details .rteam{margin-top:8px}
+/* draft */
+.intro .in.dr{justify-content:flex-start;gap:8px;padding:14px 12px 28px}
+.drh{font-size:20px!important;font-style:normal!important;font-weight:700;margin:0;line-height:1.1;text-transform:none}
+.drtop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.drtop small{font-size:10.5px;color:var(--amber);font-weight:700;letter-spacing:.08em}
+.drmoney{text-align:right}
+.drmoney b{display:block;font-size:22px;color:var(--amber);line-height:1}
+.drmoney small{color:var(--dim);letter-spacing:0;font-weight:400}
+.drnote{margin:0;font-size:12.5px;color:var(--dim);min-height:1.3em}
+.dr .ex .pitch{max-width:250px;margin:2px auto 4px}
+.dr .ex .slot.cur .disc{background:var(--amber);color:#000;border-style:solid;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,224,0,.35)}}
+.opt{display:grid;grid-template-columns:38px 1fr auto;gap:9px;align-items:center;width:100%;text-align:left;background:rgba(10,32,98,.92);border:1px solid var(--line);color:#fff;padding:9px 9px;border-radius:0}
+.opt:active{background:#1c44ae}
+.opt .ov{font-size:22px;font-weight:700;color:var(--amber);text-align:center}
+.opt .who b{display:block;font-size:14.5px}
+.opt .who small{display:block;font-size:11px;color:var(--dim)}
+.opt .who small.at b{display:inline;font-size:11px;color:#fff}
+.opt .lk{display:block;font-style:normal;font-size:11px;color:#7be0a0;margin-top:2px}
+.opt .cost{text-align:right}
+.opt .cost b{display:block;font-size:16px}
+.opt .tg{display:inline-block;font-style:normal;font-size:9.5px;font-weight:700;padding:2px 5px;margin-top:3px;background:#081f5e;border:1px solid var(--line);color:var(--dim)}
+.opt .tg.mq{background:var(--amber);border-color:var(--amber);color:#000}
+.opt .tg.bg{background:#0e5c2e;border-color:#2c9a57;color:#fff}
+.opt .tg.wc{background:#5a1a7a;border-color:#a45bd0;color:#fff}
+.opt.big{grid-template-columns:1fr auto;padding:12px 10px}
+.opt.big b{font-size:16px;grid-column:1}
+.opt.big span{grid-column:1;font-size:12px;color:var(--dim)}
+.opt.big i{grid-column:2;grid-row:1 / span 2;font-style:normal;font-size:10px;font-weight:700;background:var(--amber);color:#000;padding:3px 6px}
 /* intro and sheets */
 .intro{background:#04102e linear-gradient(165deg,#0d2f8a 0%,#061a4d 45%,#020a20 100%)}
 .intro h2{transform:none;font-style:italic}
@@ -1415,7 +1447,8 @@ function renderBuild() {
   $('warmBtn').classList.toggle('hidden', !store.warm);
   $('warmBtn').disabled = !v.ok;
   $('skipWarm').classList.toggle('hidden', store.warm);
-  $('kickMsg').textContent = !full(t) ? `${got} of 11 picked. Tap a shirt, or use Fill the gaps.` : !v.ok ? v.msg : store.warm ? '' : 'A warm-up against Nuttingham Forest first, or skip it.';
+  $('fillBtn').classList.toggle('hidden', got === 0 || (full(t) && t.bench.every(x => x != null)));
+  $('kickMsg').textContent = got === 0 ? 'No players yet. Tap Draft a squad for a quick guided pick.' : !full(t) ? `${got} of 11 picked. Tap an empty place, or fill the gaps.` : !v.ok ? v.msg : store.warm ? '' : 'A warm-up against Nuttingham Forest first, or skip it.';
 }
 function changed() { saveSquad(); renderBuild(); }
 const mark = x => `<b class="mk ${x >= 7.5 ? 'hi' : x < 6 ? 'lo' : ''}">${x.toFixed(1)}</b>`;
@@ -1454,11 +1487,8 @@ $('formation').innerHTML = FKEYS.map(k => `<option>${k}</option>`).join('');
 $('teamName').oninput = e => { squad.name = e.target.value.slice(0, 24); changed(); };
 $('formation').onchange = e => { reshape(squad, e.target.value); changed(); };
 $('autoBtn').onclick = () => { bestBudget(squad); changed(); };
-$('randBtn').onclick = () => {
-  let t = null;
-  for (let n = 0; n < 30 && !(t && cost(t) <= BUDGET); n++) t = genTeam(squad.name, rseed(), 84, 90 - Math.floor(n / 8));
-  squad.f = t.f; squad.xi = t.xi; squad.bench = t.bench; changed();
-};
+$('randBtn').onclick = () => { luckyDip(); changed(); };
+$('draftBtn').onclick = () => openDraft(full(squad) ? 'how' : 'form');
 $('fillBtn').onclick = () => { fillGaps(squad); changed(); };
 $('clearBtn').onclick = () => { squad.xi.fill(null); squad.bench.fill(null); changed(); };
 $('saveBtn').onclick = () => {
@@ -1485,7 +1515,122 @@ $('introForm').onsubmit = e => {
   if (n.length < 2) return;
   squad.name = n; saveSquad();
   closeIntro(); renderBuild(); window.scrollTo({ top: 0 });
+  if (!full(squad)) openDraft('how');
 };
+
+/* ---------- Draft: build a squad one signing at a time from a handful of options ---------- */
+const ROLENAME = { GK: 'Goalkeeper', RB: 'Right back', LB: 'Left back', CB: 'Centre back', DM: 'Holding midfielder', CM: 'Central midfielder', AM: 'Attacking midfielder', RW: 'Right winger', LW: 'Left winger', ST: 'Striker' };
+const FORMNOTE = { '4-4-2': 'Two strikers, two wingers', '4-3-3': 'Wingers either side of one striker', '4-2-3-1': 'A number 10 behind the striker', '4-1-2-1-2': 'Narrow diamond, two up front',
+  '3-5-2': 'Three at the back, packed midfield', '3-4-3': 'All-out attack with a front three', '5-3-2': 'Five at the back, hard to beat' };
+let dr = null;
+function openDraft(step) { dr = { step: step || 'how', k: 0, order: [], opts: [], note: '' }; $('draft').classList.remove('hidden'); renderDraft(); $('draft').scrollTop = 0; }
+function closeDraft() { dr = null; $('draft').classList.add('hidden'); changed(); window.scrollTo({ top: 0 }); }
+/* Money that must be kept back to finish the squad after this signing: the cheapest player for every starter still to come, plus the cheapest bench */
+function drReserve() {
+  const taken = new Set(), take = test => { const p = P.filter(x => test(x) && !used(squad, x.id) && !taken.has(x.id)).sort((x, y) => price(x) - price(y))[0]; if (!p) return 5; taken.add(p.id); return price(p); };
+  let sum = 3;
+  for (const i of dr.order.slice(dr.k + 1)) sum += take(p => p.pos.includes(F[squad.f][i][0]));
+  for (const r of BENCHROLES) sum += take(p => p.pos[0] === r);
+  return sum;
+}
+/* Five choices for the current place: one star you can just afford, two at about the going rate, a bargain, and a wildcard */
+function drOptions() {
+  const i = dr.order[dr.k], role = F[squad.f][i][0], left = dr.order.length - dr.k - 1, money = BUDGET - cost(squad);
+  const max = money - drReserve(), allow = Math.max(4, (money - 24) / (left + 1));
+  let c = P.filter(p => p.pos.includes(role) && !used(squad, p.id) && price(p) <= max).sort((a, b) => b.ovr - a.ovr);
+  if (!c.length) c = P.filter(p => p.pos.includes(role) && !used(squad, p.id)).sort((a, b) => price(a) - price(b)).slice(0, 5);
+  const seen = new Set(dr.shown || []), fresh = c.filter(p => !seen.has(p.id)), pool = fresh.length >= 5 ? fresh : c;
+  const rp = a => a[Math.floor(Math.random() * a.length)], out = [], add = (p, tag) => { if (p && !out.some(o => o.p === p)) out.push({ p, tag }); };
+  add(rp(pool.filter(p => price(p) > allow * 1.3).slice(0, 3)), 'Marquee');
+  const fair = pool.filter(p => price(p) <= allow * 1.3 && price(p) >= allow * .55).slice(0, 7);
+  add(rp(fair), 'In budget'); add(rp(fair), 'In budget');
+  add(rp(pool.filter(p => price(p) < allow * .55).slice(0, 3)), 'Bargain');
+  add(rp(pool.filter(p => TRAITMAP[p.name])), 'Wildcard');
+  for (let n = 0; out.length < 5 && n < 40; n++) add(rp(pool), 'In budget');
+  for (const o of out) o.tag = o.tag === 'Wildcard' ? o.tag : price(o.p) > allow * 1.3 ? 'Marquee' : price(o.p) < allow * .55 ? 'Bargain' : 'In budget';
+  dr.shown = (dr.shown || []).concat(out.map(o => o.p.id));
+  dr.opts = out.sort((a, b) => price(b.p) - price(a.p));
+}
+function drStartPicks() {
+  squad.xi = Array(11).fill(null); squad.bench = Array(BENCH).fill(null);
+  /* forwards first, keeper last: the fun signings come early */
+  dr.order = F[squad.f].map((s, i) => i).sort((a, b) => F[squad.f][a][2] - F[squad.f][b][2] || F[squad.f][a][1] - F[squad.f][b][1]);
+  dr.k = 0; dr.step = 'pick'; dr.shown = []; dr.note = ''; drOptions();
+}
+function drSign(id) {
+  const i = dr.order[dr.k], p = P[id];
+  squad.xi[i] = id; saveSquad();
+  dr.note = `${p.name} signs for £${price(p)}m.`;
+  dr.k++; dr.shown = [];
+  if (dr.k >= dr.order.length) { fillGaps(squad); saveSquad(); dr.step = 'done'; } else drOptions();
+  renderDraft(); $('draft').scrollTop = 0;
+}
+function drPitch(curI) {
+  return '<div class="ex"><div class="pitch"><div class="box t"></div><div class="box b"></div>' + F[squad.f].map(([role, x, y], i) => {
+    const p = squad.xi[i] == null ? null : P[squad.xi[i]];
+    return `<div class="slot ${p ? '' : 'empty'} ${i === curI ? 'cur' : ''}" style="left:${x}%;top:${y}%;--c:var(--home)"><div class="disc">${p ? p.ovr : role}</div><span>${p ? esc(p.short) : ''}</span></div>`;
+  }).join('') + '</div></div>';
+}
+function renderDraft() {
+  if (!dr) return;
+  let h = '';
+  if (dr.step === 'how') {
+    h = `<h2 class="drh">Build your squad</h2><p class="lead">£${BUDGET}m for 11 starters and 5 subs. How do you want to do it?</p>
+      <button class="opt big" data-act="draft"><b>Draft it</b><span>Sign one player at a time from five options. About a minute.</span><i>Recommended</i></button>
+      <button class="opt big" data-act="best"><b>Pick it for me</b><span>The strongest squad £${BUDGET}m buys. Change anyone after.</span></button>
+      <button class="opt big" data-act="dip"><b>Lucky dip</b><span>A random squad inside the budget. Different every time.</span></button>
+      <button class="opt big" data-act="manual"><b>I will do it myself</b><span>Start from an empty squad list and choose every player.</span></button>` +
+      (full(squad) ? '<button class="btn" data-act="close" style="width:100%;margin-top:6px">Keep my current squad</button>' : '');
+  } else if (dr.step === 'form') {
+    h = '<h2 class="drh">Choose a formation</h2><p class="lead">You can change it later.</p>' +
+      FKEYS.map(k => `<button class="opt big" data-act="form" data-f="${k}"><b>${k}</b><span>${FORMNOTE[k]}</span></button>`).join('') +
+      '<button class="btn" data-act="how" style="width:100%;margin-top:6px">Back</button>';
+  } else if (dr.step === 'pick') {
+    const i = dr.order[dr.k], role = F[squad.f][i][0], money = BUDGET - cost(squad), chem = {};
+    for (const id of squad.xi) if (id != null) chem[P[id].club] = (chem[P[id].club] || 0) + 1;
+    h = `<div class="drtop"><div><small>SIGNING ${dr.k + 1} OF 11</small><h2 class="drh">${ROLENAME[role]}</h2></div><div class="drmoney"><b>£${money}m</b><small>left to spend</small></div></div>
+      <div class="budget"><div class="bar"><i style="width:${Math.min(100, cost(squad) / BUDGET * 100)}%"></i></div></div>
+      <p class="drnote">${esc(dr.note || 'Forwards first. Tap a player to sign him.')}</p>` + drPitch(i) +
+      dr.opts.map(o => {
+        const p = o.p, link = chem[p.club] ? `<em class="lk">${chem[p.club] + 1 >= 3 ? 'Chemistry' : 'One more for chemistry'}: ${chem[p.club]} other ${esc(p.club)} player${chem[p.club] > 1 ? 's' : ''}</em>` : '';
+        return `<button class="opt" data-act="sign" data-id="${p.id}"><span class="ov">${p.ovr}</span><span class="who"><b>${esc(p.name)}</b><small>${esc(p.club)} · ${p.pos.join(' / ')}</small><small class="at">${attrLine(p)}</small>${link}</span>
+          <span class="cost"><b>£${price(p)}m</b><i class="tg ${o.tag === 'Marquee' ? 'mq' : o.tag === 'Bargain' ? 'bg' : o.tag === 'Wildcard' ? 'wc' : ''}">${o.tag}</i></span></button>`;
+      }).join('') +
+      `<div class="row" style="margin-top:8px"><button class="btn" data-act="more">Show me others</button><button class="btn" data-act="search">Search everyone</button></div>
+       <div class="row"><button class="btn" data-act="undo" ${dr.k === 0 ? 'disabled' : ''}>Undo last signing</button><button class="btn" data-act="finish">Finish it for me</button></div>
+       <button class="btn mini" data-act="close" style="margin-top:4px">Leave the draft</button>`;
+  } else {
+    const chem = chemOf(squad), next = $('kickBtn').textContent;
+    h = `<h2 class="drh">Squad complete</h2><p class="lead">${esc(squad.name)} · ${squad.f} · rating ${teamOvr(squad)} · £${cost(squad)}m spent</p>` + drPitch(-1) +
+      `<p class="drnote">${chem.clubs.length ? 'Chemistry: ' + esc(chem.clubs.join(', ')) + '.' : 'No chemistry links yet. Three starters from one club boost each other.'} The bench was filled with the money left over.</p>
+       <button class="btn go" data-act="play" style="font-size:20px">${esc(next)}</button>
+       <div class="row" style="margin-top:8px"><button class="btn" data-act="close">Tweak the squad</button><button class="btn" data-act="redo">Draft again</button></div>`;
+  }
+  $('drBody').innerHTML = h;
+}
+$('drBody').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || !dr) return;
+  const a = b.dataset.act;
+  if (a === 'draft' || a === 'redo') { dr.step = 'form'; dr.then = 'draft'; renderDraft(); }
+  else if (a === 'how') { dr.step = 'how'; renderDraft(); }
+  else if (a === 'form') { squad.f = b.dataset.f; drStartPicks(); renderDraft(); }
+  else if (a === 'best') { bestBudget(squad); saveSquad(); dr.step = 'done'; renderDraft(); }
+  else if (a === 'dip') { luckyDip(); saveSquad(); dr.step = 'done'; renderDraft(); }
+  else if (a === 'manual') { store.view = 'list'; persist(); closeDraft(); }
+  else if (a === 'sign') drSign(+b.dataset.id);
+  else if (a === 'more') { drOptions(); renderDraft(); }
+  else if (a === 'undo') { dr.k--; squad.xi[dr.order[dr.k]] = null; saveSquad(); dr.shown = []; dr.note = 'Signing undone.'; drOptions(); renderDraft(); }
+  else if (a === 'finish') { fillGaps(squad); saveSquad(); dr.step = 'done'; renderDraft(); }
+  else if (a === 'search') openPicker('xi', dr.order[dr.k]);
+  else if (a === 'play') { closeDraft(); $('kickBtn').onclick(); }
+  else closeDraft();
+  $('draft').scrollTop = 0;
+};
+function luckyDip() {
+  let t = null;
+  for (let n = 0; n < 30 && !(t && cost(t) <= BUDGET); n++) t = genTeam(squad.name, rseed(), 84, 90 - Math.floor(n / 8));
+  squad.f = t.f; squad.xi = t.xi; squad.bench = t.bench;
+}
 
 /* ---------- Player picker ---------- */
 let pk = null;
@@ -1500,10 +1645,12 @@ function openPicker(kind, i) {
 }
 function renderPicker() {
   const t = squad, q = $('pickSearch').value.trim().toLowerCase(), curId = t[pk.kind][pk.i];
-  const left = BUDGET - cost(t) + (curId == null ? 0 : price(P[curId]));
+  /* in the draft, a signing must leave enough to finish the squad */
+  const inDraft = !!dr && dr.step === 'pick' && pk.kind === 'xi' && pk.i === dr.order[dr.k];
+  const left = inDraft ? BUDGET - cost(t) - drReserve() : BUDGET - cost(t) + (curId == null ? 0 : price(P[curId]));
   const chips = (pk.kind === 'xi' ? ['Fit'] : []).concat(['All', 'GK', 'DEF', 'MID', 'ATT', 'Can afford']);
   $('pickChips').innerHTML = chips.map(c => `<button class="chip ${c === pk.chip ? 'on' : ''}" data-c="${c}">${c === 'Fit' ? 'Natural ' + pk.role + 's' : c}</button>`).join('');
-  $('pickLeft').textContent = `£${left}m to spend on this place`;
+  $('pickLeft').textContent = inDraft ? `Up to £${left}m here, so you can still fill the rest of the squad` : `£${left}m to spend on this place`;
   const list = P.filter(p => {
     if (q) return (p.name + ' ' + p.club).toLowerCase().includes(q);
     if (pk.chip === 'Fit') return p.pos.includes(pk.role);
@@ -1511,11 +1658,12 @@ function renderPicker() {
     return pk.chip === 'All' || GROUP[p.pos[0]] === pk.chip;
   });
   const val = p => p.ovr * (pk.role ? fit(p, pk.role) : 1);
-  list.sort((a, b) => val(b) - val(a));
+  /* players you can afford come first, best first; the rest follow */
+  list.sort((a, b) => (price(a) > left) - (price(b) > left) || val(b) - val(a));
   $('pickList').innerHTML = list.map(p => {
     const taken = used(t, p.id) && curId !== p.id, f = pk.role ? fit(p, pk.role) : 1, over = price(p) > left;
     const tag = !pk.role ? '' : f === 1 ? '' : f > .9 ? '<span class="fit">Can play</span>' : '<span class="fit">Out of position</span>';
-    return `<li><button data-id="${p.id}" ${taken ? 'disabled' : ''}><span class="ov">${Math.round(val(p))}</span>
+    return `<li><button data-id="${p.id}" ${taken || (inDraft && over) ? 'disabled' : ''}><span class="ov">${Math.round(val(p))}</span>
       <span><b>${esc(p.name)}</b><small>${p.pos.join(' / ')} · ${esc(p.club)}${taken ? ' · already in your squad' : ''}</small><small class="at">${attrLine(p)}</small></span>
       <span class="pr ${over ? 'over' : ''}">£${price(p)}m${tag}</span></button></li>`;
   }).join('') || '<li><p style="color:var(--dim);padding:12px 2px">No players match. They must have played in the Premier League.</p></li>';
@@ -1529,7 +1677,10 @@ $('pickSearch').oninput = renderPicker;
 $('pickChips').onclick = e => { const b = e.target.closest('.chip'); if (b) { pk.chip = b.dataset.c; $('pickSearch').value = ''; renderPicker(); } };
 $('pickList').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  squad[pk.kind][pk.i] = +b.dataset.id; closePicker(); changed();
+  const id = +b.dataset.id, inDraft = dr && dr.step === 'pick' && pk.kind === 'xi' && pk.i === dr.order[dr.k];
+  closePicker();
+  if (inDraft) return drSign(id);
+  squad[pk.kind][pk.i] = id; changed();
 };
 $('pickRemove').onclick = () => { squad[pk.kind][pk.i] = null; closePicker(); changed(); };
 $('pickClose').onclick = closePicker;
