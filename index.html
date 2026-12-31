@@ -17,7 +17,6 @@
 <meta name="twitter:title" content="Let It Nut">
 <meta name="twitter:image" content="https://bobbybunson22.github.io/let-it-nut/share.png">
 <meta name="theme-color" content="#0b1411">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Let It Nut">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1178,7 +1177,7 @@ function renderBuild() {
   else if (rm) $('liveText').textContent = rm.started ? `Your match against ${rm.opp} is in play.` : rm.host ? `${rm.opp} has accepted your challenge. The match is ready.` : `Your match against ${rm.opp} is ready.`;
   $('liveBtn').textContent = inc ? (inc.kind === 'l' ? 'Join' : 'Play') : 'Open match';
   $('kickBtn').textContent = !store.warm ? 'Play warm-up match' : inc ? (inc.kind === 'l' ? 'Join ' + inc.name : 'Play ' + inc.name) : rm ? 'Play ' + rm.opp
-    : fx ? 'League: v ' + lg.members[fx.h === lg.me ? fx.a : fx.h].name : lg && lg.status === 'open' ? 'Go to your league' : 'Start a league';
+    : fx ? 'League: v ' + lg.members[fx.h === lg.me ? fx.a : fx.h].name : lg && lg.me >= 0 ? 'Go to your league' : 'Start a league';
   $('kickBtn').disabled = !v.ok && !(store.warm && !inc && !rm && !fx);
   $('warmBtn').classList.toggle('hidden', !store.warm);
   $('warmBtn').disabled = !v.ok;
@@ -1445,9 +1444,10 @@ $('matchList').onclick = e => {
 };
 /* A link was opened: a one-off challenge (#m-…) or a league (#l-…) */
 async function takeLink(hash) {
-  const m = /^#([ml])-([0-9a-z-]{6,36})$/i.exec(hash || ''); if (!m) return;
+  const m = /^#([mls])-([0-9a-z-]{6,40})$/i.exec(hash || ''); if (!m) return;
   try {
     if (m[1].toLowerCase() === 'l') return await takeLeague(m[2].toUpperCase());
+    if (m[1].toLowerCase() === 's') return await claimSeat(m[2].toUpperCase());
     let id = m[2].toLowerCase();
     if (!isId(id)) { const f = await api('lin_find', { p_code: id.toUpperCase() }); if (!f || f.error) return flash('kickMsg', 'That challenge no longer exists.'); id = f.id; }
     const st = await api('lin_get', { p_id: id, p_pid: pid });
@@ -1715,7 +1715,12 @@ $('nav').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.
 
 /* ---------- Leagues: play alone against the nut clubs, or share the link and let friends in before you start ---------- */
 const CLUBS = ['Nuttingham Forest', 'Chestnut Palace', 'Walnut Wanderers', 'Hazel Hotspur', 'Pecan Athletic', 'Almond Villa', 'Cashew City'];
-let lg = null, lgList = [], aiBusy = false;
+let lg = null, lgList = [], aiBusy = false, lgNote = '', lgNoteT = null;
+/* A message on the league screen that survives the screen redrawing itself */
+function lgSay(text) {
+  lgNote = text; if (tab === 'league') renderLeague();
+  clearTimeout(lgNoteT); lgNoteT = setTimeout(() => { lgNote = ''; if (tab === 'league') renderLeague(); }, 8000);
+}
 const ordinal = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
 const lgLink = code => APP_URL + '#l-' + code;
 function okLeagueState(s) {
@@ -1738,7 +1743,7 @@ async function refreshLeagues() {
 async function loadLeague(code, quiet) {
   try {
     const st = await api('lin_league_get', { p_code: code, p_pid: pid });
-    if (!st || st.error || st.status === 'closed' || st.me < 0) { if (lg && lg.code === code) lg = null; if (store.lgCode === code) { store.lgCode = ''; persist(); } if (tab === 'league') renderLeague(); if (!cur) renderBuild(); return; }
+    if (!st || st.error || st.status === 'closed') { if (lg && lg.code === code) lg = null; if (store.lgCode === code) { store.lgCode = ''; persist(); } if (tab === 'league') renderLeague(); if (!cur) renderBuild(); return; }
     setLeague(st); runAI();
   } catch (e) { if (!quiet) flash('lgMsg', NET); }
 }
@@ -1783,12 +1788,27 @@ async function createLeague() {
     $('lgName').value = ''; setLeague(st); refreshLeagues();
   } catch (e) { flash('lgMsg', NET); }
 }
+/* A personal player link from the league creator: this phone takes over that team in the league */
+async function claimSeat(arg) {
+  const [code, token] = arg.split('-');
+  const st = await api('lin_league_claim', { p_code: code, p_token: token || '', p_pid: pid });
+  if (!st || st.error) {
+    if (st && st.error === 'already_in') { loadLeague(code); setTab('league'); return; }
+    return flash('kickMsg', st && st.error === 'used' ? 'That player link has already been used. Ask the league creator for a new one.' : 'That player link did not work. Ask the league creator for a new one.');
+  }
+  const mine = st.members[st.me], t = mine && unpackTeam(mine.team, mine.name);
+  if (t) { squad = t; saveSquad(); }
+  store.warm = true; persist(); closeIntro();
+  setLeague(st); renderBuild(); setTab('league');
+  lgSay(`You are back in. This phone now runs ${mine ? mine.name : 'your team'}.`);
+  runAI();
+}
 /* A league link was opened */
 async function takeLeague(code) {
   const st = await api('lin_league_get', { p_code: code, p_pid: pid });
   if (!st || st.error || st.status === 'closed') return flash('kickMsg', 'That league no longer exists.');
   if (st.me >= 0) { setLeague(st); if (!cur) setTab('league'); return; }
-  if (st.status !== 'open') return flash('kickMsg', `${st.name} has already started, so it is closed to new teams.`);
+  if (st.status !== 'open') { setLeague(st); if (!cur) setTab('league'); return; }
   setInc({ kind: 'l', code, name: String(st.name).slice(0, 30) });
   announceInc();
 }
@@ -1808,9 +1828,9 @@ async function startSeason() {
   const fx = roundRobin(total, lg.legs).map((f, i) => Object.assign(f, { seed: (lg.seed + i * 7919 + 13) % 2147483647 }));
   try {
     const st = await api('lin_league_start', { p_code: lg.code, p_pid: pid, p_ai: ai, p_fx: fx });
-    if (!st || st.error) return flash('lgMsg2', 'Could not start the season. Try again.');
+    if (!st || st.error) return lgSay('Could not start the season. Try again.');
     setLeague(st); runAI();
-  } catch (e) { flash('lgMsg2', NET); }
+  } catch (e) { lgSay(NET); }
 }
 const resultOf = M => ({ s: M.score.slice(), g: M.gid, m: M.ratings.map(rows => rows.map(x => [x.i, x.x])) });
 /* Send any league results this phone has played but the server has not yet confirmed */
@@ -1857,12 +1877,12 @@ async function playFixture(fi) {
       if (st && !st.error) setLeague(st);
     }
     const lk = await api('lin_league_lock', { p_code: code, p_pid: pid, p_fi: fi });
-    if (!lk || lk.error) { loadLeague(code); return flash('lgMsg2', lk && lk.error === 'round' ? 'The previous round has not finished yet.' : lk && lk.error === 'played' ? 'That match has already been played.' : 'Could not open that match.'); }
+    if (!lk || lk.error) { loadLeague(code); return lgSay(lk && lk.error === 'round' ? 'The previous round has not finished yet.' : lk && lk.error === 'played' ? 'That match has already been played.' : 'Could not open that match.'); }
     if (lk.mid) return openMatch(lk.mid, { code, fi });
     const a = unpackTeam(lk.lock.ht, lk.lock.hn), b = unpackTeam(lk.lock.gt, lk.lock.gn);
-    if (!a || !b) return flash('lgMsg2', 'Could not open that match.');
+    if (!a || !b) return lgSay('Could not open that match.');
     startMatch('lg', { code, fi, round: lk.r, seed: lk.seed, a, b, me: lk.h === lg.me ? 0 : 1, form: [lk.lock.hh || {}, lk.lock.gh || {}] });
-  } catch (e) { flash('lgMsg2', NET); flash('kickMsg', NET); }
+  } catch (e) { lgSay(NET); flash('kickMsg', NET); }
 }
 function renderLeague() {
   $('lgHome').classList.toggle('hidden', !!lg);
@@ -1880,12 +1900,15 @@ function renderLeague() {
     h += `<p>Entries are open. ${humans} team${humans === 1 ? '' : 's'} in so far. Share the link and friends can join with their own squads.${l.owner ? ' When you have everyone you want, close entries and the season starts.' : ' The creator starts the season when everyone is in.'}</p>
       <ul class="lgres">${l.members.map((m, i) => `<li class="${i === me ? 'me' : ''}"><span>${esc(m.name)}</span><b></b><span>${m.owner ? 'creator' : 'joined'}</span></li>`).join('')}</ul>
       <button class="btn" data-act="share" style="width:100%;margin-top:10px">Share the league link</button>`;
+    if (me < 0) h += '<button class="btn go" data-act="join" style="font-size:21px;margin-top:8px">Join with my squad</button>';
     if (l.owner) h += `<button class="btn go" data-act="start" style="font-size:21px;margin-top:8px">${humans === 1 ? 'Play it solo: start the season' : 'Close entries and start the season'}</button>
       <p style="margin-top:8px">${total - humans} nut club${total - humans === 1 ? '' : 's'} will join to make ${total} teams, playing each other ${l.legs === 2 ? 'home and away' : 'once'}.</p>`;
   } else {
     const tbl = leagueTable(l), pos = tbl.findIndex(r => r.i === me) + 1, r = curRound(l), rounds = Math.max(...l.fx.map(f => f.r)) + 1, fx = myFixture(l);
-    h += `<p class="lgsubhead">${l.status === 'done' ? 'Season over' : `Round ${r + 1} of ${rounds}`} · You are ${ordinal(pos)}</p>`;
-    if (l.status === 'done') h += `<div class="next" style="border:0;margin:0 0 8px;padding:0"><h3>${pos === 1 ? 'Champions. The title is yours.' : `You finished ${ordinal(pos)}.`}</h3></div>`;
+    h += `<p class="lgsubhead">${l.status === 'done' ? 'Season over' : `Round ${r + 1} of ${rounds}`}${me < 0 ? '' : ` · You are ${ordinal(pos)}`}</p>`;
+    if (me < 0) h += '<p>You are watching this league, not playing in it on this phone. If you joined it on another phone or browser, ask the creator to send you a new player link.</p>';
+    if (me < 0) { /* watching only */ }
+    else if (l.status === 'done') h += `<div class="next" style="border:0;margin:0 0 8px;padding:0"><h3>${pos === 1 ? 'Champions. The title is yours.' : `You finished ${ordinal(pos)}.`}</h3></div>`;
     else if (fx) {
       const home = fx.h === me, opp = l.members[home ? fx.a : fx.h];
       h += `<div class="fixture"><small>YOUR MATCH · ${home ? 'HOME' : 'AWAY'}</small><b>${nm(fx.h)} v ${nm(fx.a)}</b>
@@ -1910,7 +1933,11 @@ function renderLeague() {
       fl.sort((x, y) => y.f - x.f).map(x => `<li><span>${esc(x.p.name)}</span><b>${x.f > 0 ? '+' + x.f : x.f}</b><span>${x.a.map(v => (+v).toFixed(1)).join(', ')}</span></li>`).join('') + '</ul>';
     h += `<button class="btn" data-act="share" style="width:100%;margin-top:12px">Share this league</button>`;
   }
-  h += `<p class="msg" id="lgMsg2"></p><div class="row" style="margin-top:10px"><button class="btn mini" data-act="back">All leagues</button><button class="btn mini" data-act="quit">${l.owner ? 'Delete this league' : 'Leave this league'}</button></div>`;
+  /* the creator can hand a player a fresh personal link if they have lost access on their phone */
+  const others = l.members.map((m, i) => ({ m, i })).filter(x => !x.m.ai && x.i !== me);
+  if (l.owner && l.status !== 'open' && others.length) h += '<h3 class="lgsub">Players</h3><p>If someone cannot see the league on their phone, send them a new player link. Opening it puts their team on that phone.</p><ul class="lgres">' +
+    others.map(x => `<li><span>${esc(x.m.name)}</span><b></b><span><button class="btn mini" data-act="seat" data-i="${x.i}">New player link</button></span></li>`).join('') + '</ul>';
+  h += `<p class="msg" id="lgMsg2">${esc(lgNote)}</p><div class="row" style="margin-top:10px"><button class="btn mini" data-act="back">${me < 0 ? 'Stop watching' : 'All leagues'}</button>${me < 0 ? '' : `<button class="btn mini" data-act="quit">${l.owner ? 'Delete this league' : 'Leave this league'}</button>`}</div>`;
   $('lgBody').innerHTML = h;
 }
 $('lgCreate').onclick = createLeague;
@@ -1919,20 +1946,31 @@ $('lgBody').onclick = async e => {
   const b = e.target.closest('button'); if (!b || !lg) return;
   const a = b.dataset.act;
   if (a === 'play') playFixture(+b.dataset.fi);
+  else if (a === 'join') { const v = squadOK(); if (!v.ok) { setTab('squad'); flash('kickMsg', v.msg); } else joinLeague(lg.code); }
+  else if (a === 'seat') {
+    b.disabled = true;
+    try {
+      const r = await api('lin_league_seat', { p_code: lg.code, p_pid: pid, p_idx: +b.dataset.i });
+      if (!r || r.error) return lgSay('Could not make a player link. Try again.');
+      const link = APP_URL + '#s-' + lg.code + '-' + r.token;
+      lgSay(`New link ready for ${r.name}. Send it to them. It works once.`);
+      share(`Your player link for ${lg.name} on ${BRAND}. Open it on the phone you want to play on.`, link, 'lgMsg2');
+    } catch (x) { lgSay(NET); }
+  }
   else if (a === 'start') { b.disabled = true; startSeason(); }
   else if (a === 'share') share(lg.status === 'open' ? `Join my league ${lg.name} on ${BRAND}. Build a £${BUDGET}m squad and get in before it starts.` : `Follow ${lg.name} on ${BRAND}.`, lgLink(lg.code), 'lgMsg2');
   else if (a === 'back') { lg = null; store.lgCode = ''; persist(); renderLeague(); refreshLeagues(); renderBuild(); }
   else if (a === 'auto') {
     if (!b.textContent.startsWith('Tap again')) { b.textContent = 'Tap again to auto-play'; return; }
     b.disabled = true;
-    try { const err = await simFixture(+b.dataset.fi); if (err) flash('lgMsg2', err === 'in_play' ? 'That match is already being played.' : 'Could not auto-play that match.'); runAI(); } catch (x) { flash('lgMsg2', NET); }
+    try { const err = await simFixture(+b.dataset.fi); if (err) lgSay(err === 'in_play' ? 'That match is already being played.' : 'Could not auto-play that match.'); runAI(); } catch (x) { lgSay(NET); }
   } else if (a === 'quit') {
     if (!b.textContent.startsWith('Tap again')) { b.textContent = 'Tap again to confirm'; return; }
     try {
       const r = await api('lin_league_quit', { p_code: lg.code, p_pid: pid });
-      if (r && r.error) return flash('lgMsg2', 'You cannot leave a league once the season has started.');
+      if (r && r.error) return lgSay('You cannot leave a league once the season has started.');
       lg = null; store.lgCode = ''; persist(); renderLeague(); refreshLeagues(); renderBuild();
-    } catch (x) { flash('lgMsg2', NET); }
+    } catch (x) { lgSay(NET); }
   }
 };
 
@@ -1953,7 +1991,7 @@ function start() {
   }
   const fromHash = () => {
     const hsh = location.hash || '';
-    if (!/^#[ml]-/i.test(hsh)) return;
+    if (!/^#[mls]-/i.test(hsh)) return;
     takeLink(hsh);
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   };
